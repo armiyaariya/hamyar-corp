@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>همیار — حسابداری شرکتی</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --panel:#11151d; --panel2:#161b25; --line:#1e2532; --line2:#263043;
+  --gold:#d3ad4e; --gold2:#f0d489; --text:#e8ecf2; --muted:#8a93a3; --dim:#5b6472;
+  --green:#3ecf8e; --red:#e5646e; --blue:#5b86ff;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  background:
+    radial-gradient(1200px 500px at 50% -200px, rgba(211,173,78,.07), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Vazirmatn',-apple-system,'SF Pro Text',sans-serif;
+  font-size:14px; line-height:1.7;
+  min-height:100vh;
+  padding:0 14px 40px;
+}
+.wrap{max-width:640px;margin:0 auto}
+
+/* ───────── header ───────── */
+header{padding:22px 2px 0}
+.brand{display:flex;align-items:center;justify-content:space-between}
+.brand .mark{display:flex;align-items:center;gap:10px}
+.monogram{
+  width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#3a3018,#1c1608); border:1px solid rgba(211,173,78,.45);
+  color:var(--gold2); font-size:18px; font-weight:800;
+}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:-.2px}
+.brand .sub{font-size:10.5px;color:var(--dim);letter-spacing:.4px}
+.brand .company{font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:8px;padding:3px 10px}
+
+/* ───────── ticker ───────── */
+#prices{
+  display:flex;gap:0;overflow-x:auto;white-space:nowrap;margin:16px 0 14px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+#prices::-webkit-scrollbar{display:none}
+.px{flex:0 0 auto;display:flex;align-items:baseline;gap:7px;padding:9px 16px;border-left:1px solid var(--line);font-size:11px;color:var(--muted)}
+.px:last-child{border-left:none}
+.px .n{font-size:12.5px;font-weight:700;color:var(--text);direction:ltr;letter-spacing:-.2px}
+.px.gold .n{color:var(--gold2)}
+
+/* ───────── kpi ───────── */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;top:0;right:0;left:0;height:1px;background:linear-gradient(90deg,transparent,rgba(211,173,78,.35),transparent)}
+.kpi .l{font-size:10.5px;color:var(--muted);margin-bottom:4px}
+.kpi .v{font-size:17px;font-weight:800;direction:ltr;text-align:right;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.kpi .v.ok{color:var(--green)} .kpi .v.bad{color:var(--red)}
+
+/* ───────── nav ───────── */
+nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  flex:1 0 auto;background:transparent;border:none;color:var(--muted);font-family:inherit;
+  font-size:12px;font-weight:600;padding:9px 12px;border-radius:9px;cursor:pointer;white-space:nowrap;
+  transition:background .15s,color .15s;
+}
+nav button.on{background:linear-gradient(180deg,#2a2210,#1e1808);color:var(--gold2);border:1px solid rgba(211,173,78,.35)}
+nav button:not(.on):active{background:var(--panel2)}
+
+/* ───────── cards ───────── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.card h2{font-size:13.5px;font-weight:700;letter-spacing:-.1px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h2::before{content:"";width:3px;height:14px;border-radius:2px;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.card .hint{font-size:11px;color:var(--dim);margin-bottom:12px}
+.sec-note{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.9}
+
+/* ───────── forms ───────── */
+label.f{display:block;font-size:11px;color:var(--muted);margin:12px 4px 5px}
+input,select,textarea{
+  width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--panel2);color:var(--text);font-size:14px;font-family:inherit;
+  -webkit-appearance:none;appearance:none;outline:none;transition:border-color .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:rgba(211,173,78,.55)}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a93a3' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 label.f{margin-top:12px}
+button{font-family:inherit;cursor:pointer}
+.btn{
+  width:100%;padding:12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);
+  color:var(--text);font-size:13.5px;font-weight:600;margin-top:14px;transition:opacity .15s,background .15s;
+}
+.btn:active{opacity:.75}
+.btn.gold{
+  background:linear-gradient(180deg,#e8cd7e,#c9a23f);border:none;color:#231a05;font-weight:800;
+  box-shadow:0 6px 20px -8px rgba(211,173,78,.5);
+}
+.btn.ghost{background:transparent}
+.btn.sm{width:auto;padding:6px 12px;font-size:11px;margin:0;border-radius:8px}
+.btn.danger{color:var(--red);border-color:rgba(229,100,110,.25);background:rgba(229,100,110,.06)}
+
+/* ───────── tabs داخل فرم ───────── */
+.seg{display:flex;gap:4px;margin:12px 0 4px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;background:transparent;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:8px 4px;border-radius:8px}
+.seg button.on{background:#242c3b;color:var(--text)}
+
+/* ───────── ai ───────── */
+.ai-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:11.5px;color:var(--muted);line-height:2.1;margin-bottom:12px}
+.ai-box i{font-style:normal;color:var(--text)}
+#aiOut{margin-top:4px}
+.ai-out{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:12.5px;line-height:1.9}
+.act-row{display:flex;gap:8px;margin-top:10px}
+.act-row .btn{margin-top:0;flex:1}
+
+/* ───────── lists / tables ───────── */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:10.5px;color:var(--dim);font-weight:600;text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.dr{color:var(--green);direction:ltr;text-align:left} td.cr{color:var(--red);direction:ltr;text-align:left}
+td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.tot td{font-weight:700;border-top:1px solid var(--line2)}
+.doc{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+.doc:last-child{border-bottom:none}
+.doc .t{font-size:12.5px;font-weight:600}
+.doc .m{font-size:10.5px;color:var(--dim);margin-top:2px}
+.doc .side{display:flex;gap:6px;flex:0 0 auto;align-items:center}
+.iconbtn{background:transparent;border:1px solid var(--line2);color:var(--muted);border-radius:8px;padding:5px 9px;font-size:11px}
+.iconbtn:active{background:var(--panel2)}
+.item-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:10px}
+.item-row:last-child{border-bottom:none}
+.item-row .t{font-size:12.5px;font-weight:600}
+.item-row .m{font-size:10.5px;color:var(--dim);margin-top:2px}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.muted{color:var(--muted);font-size:11px}
+.empty{padding:18px 0;text-align:center;color:var(--dim);font-size:12px}
+
+/* ───────── login ───────── */
+#login{max-width:380px;margin:12vh auto 0;text-align:center;padding:36px 26px;background:var(--panel);border:1px solid var(--line);border-radius:18px;position:relative}
+#login::before{content:"";position:absolute;top:0;right:20%;left:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(211,173,78,.6),transparent)}
+#login .monogram{width:56px;height:56px;font-size:26px;border-radius:14px;margin:0 auto 14px}
+#login h1{font-size:20px;font-weight:800;letter-spacing:-.3px}
+#login .sub{font-size:11.5px;color:var(--muted);margin:4px 0 22px}
+#login .foot{font-size:10.5px;color:var(--dim);margin-top:18px;line-height:1.9}
+
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2634;border:1px solid var(--line2);color:var(--text);padding:10px 20px;border-radius:12px;font-size:12.5px;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast-ok{border-color:rgba(62,207,142,.4)}
+</style>
+</head>
+<body>
+<div id="toast" class="toast-ok"></div>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login">
+  <div class="monogram">ه</div>
+  <h1>همیار</h1>
+  <div class="sub">سامانه حسابداری شرکتی</div>
+  <input id="pin" type="password" inputmode="numeric" placeholder="رمز ورود">
+  <button class="btn gold" onclick="login()">ورود به سامانه</button>
+  <div class="foot">داده‌ها روی سرور ذخیره می‌شود<br>از هر دستگاهی در دسترس است</div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" class="wrap" style="display:none">
+
+<header>
+  <div class="brand">
+    <div class="mark">
+      <div class="monogram">ه</div>
+      <div>
+        <h1>همیار</h1>
+        <div class="sub">حسابداری شرکتی</div>
+      </div>
+    </div>
+    <div class="company" id="companyName">—</div>
+  </div>
+</header>
+
+<div id="prices"><span class="px" style="border:none">در حال دریافت نرخ‌ها…</span></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="l">صندوق</div><div class="v" id="cashV">0</div></div>
+  <div class="kpi"><div class="l">مطالبات</div><div class="v" id="arV">0</div></div>
+  <div class="kpi"><div class="l">سود خالص</div><div class="v" id="pnlV">0</div></div>
+</div>
+
+<nav>
+  <button id="bAi" class="on" onclick="show('ai')">دستیار</button>
+  <button id="bChat" onclick="show('chat')">گفتگو</button>
+  <button id="bTx" onclick="show('tx')">ثبت سند</button>
+  <button id="bPar" onclick="show('par')">طرف‌حساب‌ها</button>
+  <button id="bInv" onclick="show('invv')">فاکتورها</button>
+  <button id="bStf" onclick="show('stf')">پرسنل</button>
+  <button id="bRep" onclick="show('rep')">گزارش‌ها</button>
+  <button id="bForm" onclick="show('form')">فرم‌ها</button>
+  <button id="bSet" onclick="show('set')">تنظیمات</button>
+</nav>
+
+<!-- دستیار -->
+<div id="vAi">
+  <div class="card">
+    <h2>دستیار هوشمند</h2>
+    <div class="hint">متن را فارسی بنویسید؛ سند به‌صورت خودکار پیشنهاد می‌شود و بعد از تأیید شما ثبت می‌شود.</div>
+    <div class="ai-box">
+      <i>«۵۰۰ گرم طلا ۱۸ عیار از آقای رضایی خریدم نرخ ۳۵ میلیون»</i><br>
+      <i>«۱۰۰ دلار به نرخ ۹۵ هزار فروختم به صرافی البرز»</i><br>
+      <i>«۵۰۰ درهم به نرخ ۱۸۸ هزار دریافت کردم»</i><br>
+      <i>«به علی ۱۵ میلیون حقوق پرداخت کردم» · «اجاره ۸ میلیون دادم»</i><br>
+      <i>«مشتری جدید: صرافی البرز ۰۹۱۲۱۲۳۴۵۶۷»</i>
+    </div>
+    <textarea id="aiText" rows="3" placeholder="مثلاً: ۳۰۰ گرم طلا ۱۸ عیار فروختم به رضایی نرخ ۳۶ میلیون تومان"></textarea>
+    <button class="btn gold" onclick="aiGo()">پردازش و پیشنهاد سند</button>
+    <div id="aiOut"></div>
+  </div>
+</div>
+
+<!-- گفتگو -->
+<div id="vChat" style="display:none">
+  <div class="card">
+    <h2>گفتگو با حسابدار هوشمند</h2>
+    <div class="hint">سؤال بپرس، محاسبه بخواه، یا بگو ثبت کند — اگر سند قابل ثبت باشد، دکمه تأیید می‌آید.</div>
+    <div id="chatLog" style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;padding:4px 0"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input id="chatIn" placeholder="پیام…" style="flex:1;margin:0" onkeydown="if(event.key==='Enter')chatSend()">
+      <button class="btn gold" style="width:auto;padding:10px 18px;margin:0" onclick="chatSend()">ارسال</button>
+    </div>
+  </div>
+</div>
+
+<!-- ثبت سند -->
+<div id="vTx" style="display:none">
+  <div class="card">
+    <h2>ثبت سند دستی</h2>
+    <div class="hint">نوع سند را انتخاب کنید؛ حساب‌ها خودکار دوطرفه ثبت می‌شوند.</div>
+    <div class="seg">
+      <button id="kBuy" class="on" onclick="setK('buy')">خرید</button>
+      <button id="kSell" onclick="setK('sell')">فروش</button>
+      <button id="kPay" onclick="setK('pay')">پرداخت</button>
+      <button id="kRec" onclick="setK('rec')">دریافت</button>
+      <button id="kExp" onclick="setK('exp')">هزینه</button>
+      <button id="kCap" onclick="setK('cap')">سرمایه</button>
+      <button id="kHaw" onclick="setK('haw')">حواله</button>
+    </div>
+    <!-- حواله -->
+    <div id="hawRow" style="display:none">
+      <div class="grid2">
+        <div><label class="f">از حساب (پرداخت)</label><select id="fromAcc"></select></div>
+        <div><label class="f">به حساب (دریافت)</label><select id="toAcc"></select></div>
+      </div>
+      <div class="grid2">
+        <div><label class="f">مبلغ پرداختی</label><input id="amt1" type="number" inputmode="decimal" placeholder="0"></div>
+        <div><label class="f">ارز پرداختی</label>
+          <select id="cur1" onchange="hawRate('rate1W', this.value)"><option value="IRT">تومان</option><option value="USD">دلار</option><option value="AED">درهم</option></select>
+        </div>
+      </div>
+      <div id="rate1W" style="display:none"><label class="f">نرخ تومانی ارز پرداختی</label><input id="rate1" type="number" inputmode="decimal" placeholder="0"></div>
+      <div class="grid2">
+        <div><label class="f">مبلغ دریافتی</label><input id="amt2" type="number" inputmode="decimal" placeholder="0"></div>
+        <div><label class="f">ارز دریافتی</label>
+          <select id="cur2" onchange="hawRate('rate2W', this.value)"><option value="IRT">تومان</option><option value="USD">دلار</option><option value="AED">درهم</option></select>
+        </div>
+      </div>
+      <div id="rate2W" style="display:none"><label class="f">نرخ تومانی ارز دریافتی</label><input id="rate2" type="number" inputmode="decimal" placeholder="0"></div>
+      <label class="f">شرح</label><input id="hawDesc" placeholder="مثلاً حواله به دبی — کریمی">
+      <div class="sec-note">اختلاف دو طرف به‌عنوان سود/کارمزد حواله ثبت می‌شود.</div>
+    </div>
+    <!-- استاندارد -->
+    <div id="stdRow">
+    <label class="f">ارز سند</label>
+    <select id="cur" onchange="curChg()">
+      <option value="IRT">تومان (IRT)</option><option value="USD">دلار (USD)</option><option value="AED">درهم (AED)</option>
+    </select>
+    <div id="rateWrap" style="display:none">
+      <label class="f">نرخ تبدیل به تومان</label>
+      <input id="rate" type="number" inputmode="decimal" placeholder="مثلاً ۱۸۷۵۰۰">
+    </div>
+    <label class="f" id="lblItem">کالا / ارز</label>
+    <select id="item"></select>
+    <label class="f" id="lblParty">طرف حساب</label>
+    <select id="party"></select>
+    <div class="grid2" id="qtyRow">
+      <div><label class="f">مقدار</label><input id="qty" type="number" inputmode="decimal" placeholder="0"></div>
+      <div><label class="f">نرخ (به ارز سند)</label><input id="trate" type="number" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div id="amtRow" style="display:none">
+      <label class="f">مبلغ</label><input id="amt" type="number" inputmode="decimal" placeholder="0">
+    </div>
+    <label class="f">شرح</label>
+    <input id="desc" placeholder="اختیاری">
+    </div>
+    <button class="btn gold" onclick="postTx()">ثبت سند</button>
+  </div>
+  <div class="card"><h2>آخرین اسناد</h2><div id="journal"></div></div>
+</div>
+
+<!-- طرف حساب -->
+<div id="vPar" style="display:none">
+  <div class="card">
+    <h2>طرف‌حساب‌ها</h2>
+    <div id="partyList"></div>
+    <div class="grid2">
+      <div><label class="f">نام مشتری / تأمین‌کننده</label><input id="newParty" placeholder="نام"></div>
+      <div><label class="f">تلفن</label><input id="newPhone" placeholder="۰۹…" inputmode="tel"></div>
+    </div>
+    <button class="btn" onclick="addParty()">افزودن طرف‌حساب</button>
+  </div>
+  <div class="card">
+    <h2>دفتر حساب مشتری</h2>
+    <select id="ledParty" onchange="ledger()"></select>
+    <div id="ledgerBox"></div>
+  </div>
+</div>
+
+<!-- فاکتورها -->
+<div id="vInvv" style="display:none">
+  <div class="card"><h2>فاکتورهای اخیر</h2><div id="invList"></div></div>
+</div>
+
+<!-- پرسنل -->
+<div id="vStf" style="display:none">
+  <div class="card">
+    <h2>پرسنل و حقوق</h2>
+    <div id="staffList"></div>
+    <div class="grid2">
+      <div><label class="f">نام پرسنل</label><input id="newStaff" placeholder="نام"></div>
+      <div><label class="f">حقوق ماهانه (تومان)</label><input id="newSal" type="number" placeholder="0"></div>
+    </div>
+    <button class="btn" onclick="addStaff()">افزودن پرسنل</button>
+  </div>
+</div>
+
+<!-- فرم‌ها -->
+<div id="vForm" style="display:none">
+  <div class="card">
+    <h2>فرم فاکتور A5</h2>
+    <div class="hint">مشخصات را پر کنید و چاپ کنید — آماده ارسال به مشتری.</div>
+    <div class="seg">
+      <button id="fSell" class="on" onclick="fType('sell')">فروش</button>
+      <button id="fBuy" onclick="fType('buy')">خرید</button>
+    </div>
+    <div class="grid2">
+      <div><label class="f">شماره فاکتور</label><input id="fInvNo" placeholder="مثلاً ۱۰۲۴"></div>
+      <div><label class="f">تاریخ</label><input id="fInvDate" placeholder="۱۴۰۴/۱۰/۱"></div>
+    </div>
+    <label class="f">نام مشتری</label><input id="fParty" placeholder="نام مشتری">
+    <label class="f">تلفن</label><input id="fPhone" placeholder="۰۹…" inputmode="tel">
+    <div class="grid2">
+      <div><label class="f">ارز فاکتور</label>
+        <select id="fCur"><option value="IRT">تومان</option><option value="USD">دلار</option><option value="AED">درهم</option></select>
+      </div>
+      <div><label class="f">شرح کالا</label><input id="fItem" placeholder="مثلاً طلای ۱۸ عیار"></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f">مقدار</label><input id="fQty" type="number" inputmode="decimal" placeholder="0"></div>
+      <div><label class="f">نرخ هر واحد</label><input id="fRate" type="number" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <label class="f">توضیحات</label><input id="fNote" placeholder="اختیاری">
+    <button class="btn gold" onclick="printA5('inv')">🖨 چاپ / PDF (A5)</button>
+    <div class="sec-note">در صفحه چاپ، Share ← Print ← «Save to PDF» یا AirPrint؛ بعد PDF را برای مشتری بفرست.</div>
+  </div>
+  <div class="card">
+    <h2>فرم حواله A5</h2>
+    <div class="hint">برگه حواله ارزی — پر کن و بفرست.</div>
+    <div class="grid2">
+      <div><label class="f">شماره حواله</label><input id="fHawNo" placeholder="مثلاً ۸۸"></div>
+      <div><label class="f">تاریخ</label><input id="fHawDate" placeholder="۱۴۰۴/۱۰/۱"></div>
+    </div>
+    <label class="f">حواله‌دهنده (فرستنده)</label><input id="fFrom" placeholder="نام و مشخصات">
+    <label class="f">حواله‌گیرنده (دریافت‌کننده)</label><input id="fTo" placeholder="نام و مشخصات">
+    <div class="grid2">
+      <div><label class="f">نوع حواله</label>
+        <select id="fHawKind"><option>داخلی</option><option>خارجی</option></select>
+      </div>
+      <div><label class="f">کشور / شهر مقصد</label><input id="fDest" placeholder="مثلاً دبی"></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f">مبلغ حواله</label><input id="fHawAmt" type="number" inputmode="decimal" placeholder="0"></div>
+      <div><label class="f">ارز</label>
+        <select id="fHawCur"><option value="IRT">تومان</option><option value="USD">دلار</option><option value="AED">درهم</option></select>
+      </div>
+    </div>
+    <label class="f">نرخ تبدیل (به تومان)</label><input id="fHawRate" type="number" inputmode="decimal" placeholder="اختیاری">
+    <label class="f">توضیحات</label><input id="fHawNote" placeholder="اختیاری">
+    <button class="btn gold" onclick="printA5('haw')">🖨 چاپ / PDF (A5)</button>
+  </div>
+</div>
+
+<!-- گزارش‌ها -->
+<div id="vRep" style="display:none">
+  <div class="card"><h2>صورت سود و زیان</h2><div id="pnlBox"></div></div>
+  <div class="card"><h2>تراز آزمایشی</h2><div id="trialBox"></div><div class="sec-note" id="trialOk"></div></div>
+</div>
+
+<!-- تنظیمات -->
+<div id="vSet" style="display:none">
+  <div class="card">
+    <h2>تنظیمات شرکت</h2>
+    <label class="f">نام شرکت</label>
+    <input id="companyNameIn" placeholder="نام شرکت">
+    <button class="btn gold" onclick="setCompany()">ثبت نام شرکت</button>
+    <label class="f">رمز جدید</label>
+    <input id="newPin" type="password" placeholder="حداقل ۴ رقم">
+    <button class="btn" onclick="setPin()">تغییر رمز</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" onclick="backup()">پشتیبان‌گیری (JSON)</button>
+    <label class="f">کلید اتصال ایجنت (OpenBot)</label>
+    <div id="apiKeyBox" style="display:none;background:var(--panel2);border:1px dashed var(--line2);border-radius:10px;padding:10px;font-size:11px;direction:ltr;text-align:left;word-break:break-all;color:var(--gold2)"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="margin-top:8px" onclick="showApiKey()">نمایش کلید</button>
+      <button class="btn" style="margin-top:8px" onclick="copyApiKey()">کپی کلید</button>
+    </div>
+    <div class="sec-note">این کلید را در دستورالعمل ایجنت OpenBot قرار دهید تا ایجنت بتواند با دستور فارسی شما مستقیماً در این نرم‌افزار سند ثبت کند.</div>
+    <div class="sec-note">این سامانه تحت‌وب است؛ با همین نشانی و رمز، از هر دستگاهی قابل دسترسی است. نرخ‌ها هر ۵ دقیقه به‌روزرسانی می‌شود.</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ═══════════ core ═══════════ */
+let T = localStorage.getItem("hc_token") || "";
+let D = {};
+/* ═══════════ لایه آفلاین ═══════════ */
+let OFF = JSON.parse(localStorage.getItem("hc_off") || '{"queue":[],"data":null,"seq":1}');
+let ONLINE = navigator.onLine;
+const saveOff = () => localStorage.setItem("hc_off", JSON.stringify(OFF));
+function netBadge(){
+  let b = document.getElementById("netBadge");
+  if(!b){ b=document.createElement("div"); b.id="netBadge";
+    b.style.cssText="position:fixed;top:6px;left:8px;z-index:999;font-size:10px;padding:3px 10px;border-radius:10px;font-family:inherit";
+    document.body.appendChild(b); }
+  if(!ONLINE){ b.textContent = "آفلاین" + (OFF.queue.length? ` — ${OFF.queue.length} سند در صف`:"");
+    b.style.cssText += ";background:#7a3038;color:#ffd9dc;border:1px solid #a04a52"; }
+  else if(OFF.queue.length){ b.textContent = "همگام‌سازی…"; b.style.cssText += ";background:#3a2f10;color:#ffe9ad;border:1px solid #d3ad4e"; }
+  else { b.textContent = "متصل"; b.style.cssText += ";background:#12331f;color:#aef0c8;border:1px solid #2e6e46"; }
+}
+setInterval(netBadge, 2000);
+function L(){ return (D.lines||[]).slice().sort((a,b)=>a.jid-b.jid); }
+function localTrial(){
+  const m={}; for(const l of L()){ m[l.acct]=(m[l.acct]||{dr:0,cr:0}); m[l.acct].dr+=l.dr||0; m[l.acct].cr+=l.cr||0; }
+  const an=a=>a==="cash"?"صندوق":a==="bank"?"بانک":a==="sales"?"درآمد فروش":a==="cogs"?"بهای تمام‌شده":a==="capital"?"سرمایه":a==="salary"?"هزینه حقوق":a==="rent"?"اجاره و اداری":a==="misc"?"سایر هزینه‌ها":a==="fee"?"سود/کارمزد حواله":a.startsWith("party:")?"👤 "+((D.parties.find(p=>p.id==a.split(":")[1])||{}).name||"؟"):a.startsWith("inv:")?"📦 "+((D.items.find(i=>i.id==a.split(":")[1])||{}).name||"؟"):a;
+  let td=0,tc=0; const rows=Object.keys(m).map(a=>{const b=m[a].dr-m[a].cr; td+=Math.max(b,0); tc+=Math.max(-b,0);
+    return {acct:a, name:an(a), dr:Math.max(b,0), cr:Math.max(-b,0)};});
+  return {rows, td, tc, ok: Math.abs(td-tc)<1};
+}
+function localPnl(){
+  const bal=a=>{const x=L().filter(l=>l.acct===a).reduce((s,l)=>s+(l.dr||0)-(l.cr||0),0); return x;};
+  const sales=-bal("sales"), cogs=bal("cogs"), sal=bal("salary"), rent=bal("rent"), misc=bal("misc"), fee=-bal("fee");
+  const gross=sales-cogs; return {ok:1, sales, cogs, gross, salary:sal, rent, misc, fee, net: gross+fee-sal-rent-misc, expenses: sal+rent+misc};
+}
+function localLedger(id){
+  const acc="party:"+id; let b=0; const out=[];
+  for(const l of L()){ if(l.acct!==acc) continue;
+    const j=(D.journal||[]).find(x=>x.id===l.jid)||{};
+    b+=(l.dr||0)-(l.cr||0); out.push({jid:l.jid, date:j.date, desc:j.desc, dr:l.dr||0, cr:l.cr||0, bal:b}); }
+  return {ok:1, rows:out, bal:b};
+}
+/* موتور ثبت سند لوکال — قرینه post_tx سرور */
+function localRates(){ return Object.assign({"IRT":1}, D.rates||{}, JSON.parse(localStorage.getItem("hc_px")||"{}")); }
+function localPostTx(b){
+  const cur = ["IRT","USD","AED"].includes(b.cur)? b.cur : "IRT";
+  const rates = localRates();
+  let rate = cur==="IRT"? 1 : parseFloat(b.rate||0);
+  if(cur!=="IRT" && rate<=0){ rate = cur==="USD"? (rates.usd_irt||rates.USD||0) : (rates.aed_irt||rates.AED||0); }
+  if(cur!=="IRT" && rate<=0) return {ok:false, err:"نرخ ارز را وارد کنید"};
+  const irt=x=>Math.round(x*rate);
+  const date = b.date || new Date().toISOString().slice(0,10);
+  const k=b.kind; const lines=[]; let desc="";
+  if(k==="buy"){
+    const total=Math.round(b.qty*b.rate);
+    lines.push(["inv:"+b.item, total, 0, cur, b.qty, rate]);
+    lines.push(b.party? ["party:"+b.party, 0, total, cur, b.qty, rate] : ["cash", 0, total, cur, total, rate]);
+    desc=`خرید ${b.qty} ${b.unit||""} ${b.item_name||""} @ ${b.rate} ${cur}`;
+    const it=(D.items||[]).find(i=>i.id===b.item);
+    if(it){ const oq=it.qty||0, oc=it.cost||0, nq=oq+ +b.qty;
+      it.qty=nq; it.cost=nq>0? (oc*oq+total)/nq : total; }
+  } else if(k==="sell"){
+    const total=Math.round(b.qty*b.rate);
+    const it=(D.items||[]).find(i=>i.id===b.item);
+    const cogs=Math.round((it? it.cost||0:0)*b.qty);
+    lines.push(b.party? ["party:"+b.party, total, 0, cur, b.qty, rate] : ["cash", total, 0, cur, total, rate]);
+    lines.push(["sales",0,total,cur,total,rate]);
+    lines.push(["cogs",cogs,0,cur,b.qty,rate]);
+    lines.push(["inv:"+b.item,0,cogs,cur,b.qty,rate]);
+    desc=`فروش ${b.qty} ${b.unit||""} ${b.item_name||""} @ ${b.rate} ${cur}`;
+    if(it) it.qty=(it.qty||0)- +b.qty;
+  } else if(k==="hawale"){
+    const from=b.from_acc||"cash", to=b.to_acc||"bank";
+    const c1=b.cur1||"IRT", c2=b.cur2||"IRT";
+    let r1=c1==="IRT"?1:+(b.rate1||0), r2=c2==="IRT"?1:+(b.rate2||0);
+    if(c1!=="IRT"&&r1<=0) r1=c1==="USD"?(rates.usd_irt||rates.USD||0):(rates.aed_irt||rates.AED||0);
+    if(c2!=="IRT"&&r2<=0) r2=c2==="USD"?(rates.usd_irt||rates.USD||0):(rates.aed_irt||rates.AED||0);
+    let a1=+b.amt1, a2=+b.amt2;
+    if(a1>0&&a2<=0&&r1&&r2) a2=Math.round(a1*r1/r2*100)/100;
+    if(a2>0&&a1<=0&&r1&&r2) a1=Math.round(a2*r2/r1*100)/100;
+    if(a1<=0||a2<=0) return {ok:false, err:"هر دو مبلغ را وارد کنید"};
+    const out=Math.round(a1*(c1==="IRT"?1:r1)), inn=Math.round(a2*(c2==="IRT"?1:r2));
+    lines.push([from,0,out,c1,a1,r1],[to,inn,0,c2,a2,r2]);
+    const diff=inn-out;
+    if(diff>0) lines.push(["fee",0,diff,"IRT",diff,1]); else if(diff<0) lines.push(["fee",-diff,0,"IRT",-diff,1]);
+    desc=b.desc||"حواله";
+  } else if(k==="pay"||k==="rec"){
+    const amt=irt(b.amt), acc=b.via==="bank"?"bank":"cash";
+    lines.push(k==="pay"? ["party:"+b.party,0,amt,cur,b.amt,rate]:[acc,amt,0,cur,b.amt,rate]);
+    lines.push(k==="pay"? [acc,amt,0,cur,b.amt,rate]:["party:"+b.party,0,amt,cur,b.amt,rate]);
+    desc=(k==="pay"?"پرداخت به ":"دریافت از ")+(b.party_name||"");
+  } else if(k==="capital_in"||k==="capital_out"){
+    const amt=irt(b.amt);
+    lines.push(k==="capital_in"? ["cash",amt,0,cur,b.amt,rate]:["capital",amt,0,cur,b.amt,rate]);
+    lines.push(k==="capital_in"? ["capital",0,amt,cur,b.amt,rate]:["cash",0,amt,cur,b.amt,rate]);
+    desc=k==="capital_in"?"ورود سرمایه":"برداشت سرمایه";
+  } else if(k==="salary"){
+    const amt=irt(b.amt);
+    lines.push(["salary",amt,0,cur,b.amt,rate],["cash",0,amt,cur,b.amt,rate]);
+    desc="حقوق "+(b.staff_name||"");
+  } else if(k==="expense"){
+    const amt=irt(b.amt), acc=b.cat==="rent"?"rent":"misc";
+    lines.push([acc,amt,0,cur,b.amt,rate],["cash",0,amt,cur,b.amt,rate]);
+    desc=b.desc||"هزینه";
+  } else return {ok:false, err:"نوع نامعتبر"};
+  let dr=0,cr=0; for(const l of lines){ dr+=l[1]; cr+=l[2]; }
+  if(Math.abs(dr-cr)>1) return {ok:false, err:"سند تراز نیست"};
+  const jid = "L"+OFF.seq; OFF.seq++;
+  D.journal = D.journal||[];
+  D.journal.unshift({id:jid, ts:new Date().toISOString().slice(0,16), date, desc, ref:"", kind:k});
+  D.lines = D.lines||[];
+  for(const [acct,d,c2,cur2,amt,r2] of lines)
+    D.lines.push({jid, acct, dr:d, cr:c2, cur:cur2, amt, rate:r2});
+  if(k==="buy"||k==="sell"){
+    D.invoices = D.invoices||[];
+    D.invoices.unshift({jid, no: Math.max(1000,...D.invoices.map(i=>i.no||1000))+1, type:k,
+      party:b.party||0, item:b.item||0, qty:b.qty, rate:b.rate, cur, total_irt:b.qty*b.rate*rate});
+  }
+  return {ok:true, jid};
+}
+const WRITES = {post_tx:1, add_party:1, add_item:1, add_staff:1, delete_doc:1, set_pin:1, set_company:1, set_rate:1};
+async function api(act, extra){
+  const body = Object.assign({act, token:T}, extra||{});
+  try{
+    const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 5000);
+    const r = await fetch("/api", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(body), signal: ctl.signal});
+    clearTimeout(tm);
+    const j = await r.json();
+    ONLINE = true; netBadge();
+    if(j.auth){ localStorage.removeItem("hc_token"); document.getElementById("app").style.display="none"; document.getElementById("login").style.display="block"; throw "auth"; }
+    if(act==="data" && j.ok) { OFF.data = j; saveOff(); }
+    return j;
+  }catch(e){
+    if(e==="auth") throw e;
+    ONLINE = false; netBadge();
+    if(act==="login"){
+      const want = await sha256((extra||{}).pin||"");
+      if(localStorage.getItem("hc_pin_hash")===want) return {ok:true, token:T||"offline"};
+      throw "اینترنت نیست و این رمز با رمز قبلی نمی‌خواند";
+    }
+    if(act==="data"){ const d=OFF.data; if(d) return d; throw "هیچ داده محلی ذخیره نشده — اول با اینترنت وارد شو"; }
+    if(act==="pnl") return localPnl();
+    if(act==="summary") return {ok:true, trial:localTrial(), pnl:localPnl()};
+    if(act==="party_ledger") return localLedger((extra||{}).id);
+    if(WRITES[act]){
+      const cid = act+":"+Date.now()+":"+Math.random().toString(36).slice(2,8);
+      let out={ok:true, offline:true};
+      if(act==="post_tx"){ out = localPostTx(extra); if(!out.ok) return out; }
+      if(act==="add_party"){ const id="P"+OFF.seq++; D.parties.unshift({id, name:extra.name, phone:extra.phone||"", note:""}); out.id=id; }
+      if(act==="add_item"){ const id="I"+OFF.seq++; D.items.push({id, name:extra.name, unit:extra.unit||"عدد", qty:0, cost:0}); out.id=id; }
+      if(act==="add_staff"){ const id="S"+OFF.seq++; D.staff.unshift({id, name:extra.name, salary:extra.salary||0}); out.id=id; }
+      if(act==="delete_doc"){ D.journal=(D.journal||[]).filter(x=>x.id!==extra.jid); D.lines=(D.lines||[]).filter(x=>x.jid!==extra.jid); D.invoices=(D.invoices||[]).filter(x=>x.jid!==extra.jid); }
+      if(act==="set_company") D.company=extra.name;
+      if(act==="set_rate"){ D.rates=D.rates||{}; D.rates[extra.cur]=extra.rate; }
+      OFF.queue.push({cid, act, body: extra}); saveOff();
+      setTimeout(()=>{ if(navigator.onLine) trySync(); }, 1000);
+      return out;
+    }
+    throw e;
+  }
+}
+async function sha256(s){
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function trySync(){
+  if(!OFF.queue.length || !navigator.onLine) { netBadge(); return; }
+  try{
+    const ctl = new AbortController(); setTimeout(()=>ctl.abort(), 20000);
+    const r = await fetch("/api", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({act:"sync", token:T, push: OFF.queue}), signal: ctl.signal});
+    const j = await r.json();
+    if(j.ok){
+      const bad = (j.results||[]).filter(x=>!x.ok);
+      const n = (j.results||[]).length;
+      OFF.queue = [];
+      if(j.snapshot){ OFF.data = Object.assign({}, OFF.data||{}, j.snapshot, {ok:true}); D = OFF.data; }
+      saveOff(); netBadge();
+      if(bad.length) toast(`${bad.length} سند sync نشد: ${bad[0].err||""}`);
+      else if(n) toast(`${n} سند آفلاین با سرور همگام شد`);
+      renderAll();
+    } else if(j.auth){ toast("برای همگام‌سازی دوباره وارد شوید"); }
+  }catch(e){}
+}
+window.addEventListener("online", ()=>{ ONLINE=true; netBadge(); trySync(); });
+window.addEventListener("offline", ()=>{ ONLINE=false; netBadge(); });
+const fmt = n => Math.round(n||0).toLocaleString("fa-IR");
+const toast = m => { const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; clearTimeout(window._tt); window._tt=setTimeout(()=>t.style.display="none",2600); };
+async function login(){
+  const j = await api("login", {pin: document.getElementById("pin").value});
+  if(!j.ok) return alert(j.err);
+  localStorage.setItem("hc_pin_hash", await sha256(document.getElementById("pin").value));
+  T = j.token; localStorage.setItem("hc_token", T);
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  await load();
+}
+async function load(){
+  try{ D = await api("data"); }
+  catch(e){ toast(typeof e==="string"? e : "آفلاین — داده محلی"); }
+  renderAll();
+  loadPrices();
+  if(!window._pxTimer) window._pxTimer = setInterval(loadPrices, 300000);
+  if(!window._syncTimer) window._syncTimer = setInterval(trySync, 60000);
+  trySync();
+}
+async function loadPrices(){
+  try{
+    const p = (await (await fetch("/prices")).json()).prices;
+    localStorage.setItem("hc_px", JSON.stringify({usd_irt:p.usd_irt, aed_irt:p.aed_irt}));
+    const f = n => n ? Math.round(n).toLocaleString("fa-IR") : "—";
+    let h = "";
+    if(p.gold18_irt) h += `<span class="px gold">طلا ۱۸ <b class="n">${f(p.gold18_irt)}</b> ت</span>`;
+    if(p.xau_usd) h += `<span class="px gold">اونس <b class="n">$${p.xau_usd.toLocaleString("en-US")}</b></span>`;
+    if(p.usd_irt) h += `<span class="px">دلار <b class="n">${f(p.usd_irt)}</b> ت</span>`;
+    if(p.aed_irt) h += `<span class="px">درهم <b class="n">${f(p.aed_irt)}</b> ت</span>`;
+    if(p.oil_wti) h += `<span class="px">نفت WTI <b class="n">$${p.oil_wti}</b></span>`;
+    if(p.oil_brent) h += `<span class="px">برنت <b class="n">$${p.oil_brent}</b></span>`;
+    h += `<span class="px" style="color:var(--dim);border:none">${new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})}</span>`;
+    document.getElementById("prices").innerHTML = h;
+  }catch(e){}
+}
+
+/* ═══════════ AI ═══════════ */
+async function aiGo(){
+  const text = document.getElementById("aiText").value.trim();
+  if(!text) return;
+  document.getElementById("aiOut").innerHTML = '<div class="ai-out" style="color:var(--muted)">در حال پردازش…</div>';
+  const r = await fetch("/ai", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({text})});
+  const p = (await r.json()).parsed;
+  window.aiParsed = p;
+  const k = p.kind;
+  if(k==="unknown"){ document.getElementById("aiOut").innerHTML = '<div class="ai-out">متن برای ساخت سند کافی نبود؛ دقیق‌تر بنویسید یا از «ثبت سند» استفاده کنید.</div>'; return; }
+  if(k==="add_party"){ document.getElementById("aiOut").innerHTML = `<div class="ai-out">طرف‌حساب جدید: <b>${p.name}</b>${p.phone? ' — '+p.phone:''}</div><div class="act-row"><button class="btn gold" onclick="aiAddParty()">تأیید و ثبت</button><button class="btn ghost" onclick="aiCancel()">رد</button></div>`; return; }
+  if(k==="add_item"){ document.getElementById("aiOut").innerHTML = `<div class="ai-out">کالای جدید: <b>${p.name}</b> (${p.unit||'عدد'})</div><div class="act-row"><button class="btn gold" onclick="aiAddItem()">تأیید و ثبت</button><button class="btn ghost" onclick="aiCancel()">رد</button></div>`; return; }
+  const labels = {buy:"خرید", sell:"فروش", pay:"پرداخت", rec:"دریافت", expense:"هزینه", salary:"حقوق", capital_in:"ورود سرمایه", capital_out:"برداشت سرمایه"};
+  const c = (p.cur && p.cur!=="IRT") ? (p.cur==="USD"? "دلار" : "درهم") : "تومان";
+  const sum = (k==="buy"||k==="sell") ? `${p.qty} × ${fmt(p.rate)}` : fmt(p.amt);
+  document.getElementById("aiOut").innerHTML =
+    `<div class="ai-out"><b>${labels[k]||k}</b>${p.item_name? ' · '+p.item_name:''}${p.party? ' · '+p.party:''}<br>${sum} ${c}${p.desc? '<br>'+p.desc:''}</div>
+     <div class="act-row"><button class="btn gold" onclick="aiApply()">تأیید و ثبت سند</button><button class="btn ghost" onclick="aiCancel()">اصلاح</button></div>`;
+}
+function aiCancel(){ document.getElementById("aiOut").innerHTML=""; }
+async function applyParsed(p){ return api("post_parsed", {parsed:p}); }
+async function aiAddParty(){ const p=window.aiParsed; await api("add_party",{name:p.name, phone:p.phone||""}); toast("طرف‌حساب ثبت شد"); await load(); aiCancel(); }
+async function aiAddItem(){ const p=window.aiParsed; await api("add_item",{name:p.name, unit:p.unit||"عدد"}); toast("کالا ثبت شد"); await load(); aiCancel(); }
+async function aiApply(){
+  const p = window.aiParsed; let body = {cur: p.cur||"IRT"};
+  if(p.kind==="buy"||p.kind==="sell"){
+    const it = D.items.find(i=>i.name===p.item_name) || D.items.find(i=>p.item_name && i.name.includes(p.item_name))
+            || (p.item_name && /دلار/i.test(p.item_name) ? D.items.find(i=>i.name==="دلار") : null)
+            || (p.item_name && /درهم/i.test(p.item_name) ? D.items.find(i=>i.name==="درهم") : null);
+    if(!it){ const j = await api("add_item",{name:p.item_name||"کالا", unit:"عدد"}); await load(); body.item = j.id; body.item_name = p.item_name; body.unit="عدد"; }
+    else { body.item = it.id; body.item_name = it.name; body.unit = it.unit; }
+    const pt = p.party ? (D.parties.find(x=>x.name===p.party) || D.parties.find(x=>p.party && x.name.includes(p.party))) : null;
+    if(p.party && !pt){ const j = await api("add_party",{name:p.party}); await load(); body.party = j.id; body.party_name = p.party; }
+    else if(pt){ body.party = pt.id; body.party_name = pt.name; }
+    body.kind = p.kind; body.qty = p.qty; body.rate = p.rate;
+  }
+  else if(p.kind==="pay"||p.kind==="rec"){
+    const pt = D.parties.find(x=>x.name===p.party) || D.parties.find(x=>p.party && x.name.includes(p.party));
+    if(!pt){ const j = await api("add_party",{name:p.party||"ناشناس"}); await load(); body.party = j.id; body.party_name = p.party; }
+    else { body.party = pt.id; body.party_name = pt.name; }
+    body.kind = p.kind; body.amt = p.amt;
+  }
+  else { body.kind = p.kind; body.amt = p.amt; body.desc = p.desc||""; body.staff_name = p.staff_name||""; body.cat = (p.desc||"").includes("اجاره") ? "rent":"other"; }
+  const j = await api("post_tx", body);
+  if(!j.ok) return alert(j.err);
+  toast("سند ثبت شد"); document.getElementById("aiText").value=""; aiCancel(); await load();
+}
+
+/* ═══════════ chat ═══════════ */
+let chatHist = [];
+function bubble(role, html){
+  const log = document.getElementById("chatLog");
+  const d = document.createElement("div");
+  d.style.cssText = role==="me"
+    ? "align-self:flex-start;background:#242c3b;border-radius:14px 14px 14px 4px;padding:9px 14px;font-size:12.5px;max-width:85%"
+    : "align-self:flex-end;background:var(--panel2);border:1px solid var(--line2);border-radius:14px 14px 4px 14px;padding:9px 14px;font-size:12.5px;max-width:85%;line-height:1.9";
+  d.innerHTML = html;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return d;
+}
+async function chatSend(){
+  const inp = document.getElementById("chatIn");
+  const text = inp.value.trim(); if(!text) return;
+  inp.value = "";
+  bubble("me", text);
+  const wait = bubble("ai", '<span style="color:var(--muted)">در حال پردازش…</span>');
+  chatHist.push({role:"user", content:text});
+  try{
+    const r = await fetch("/chat", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({messages: chatHist})});
+    const res = (await r.json()).res;
+    chatHist.push({role:"assistant", content: res.reply || ""});
+    wait.innerHTML = res.reply || "…";
+    if(res.action && res.action.kind && res.action.kind!=="unknown"){
+      window.chatAction = res.action;
+      const labels = {buy:"خرید", sell:"فروش", pay:"پرداخت", rec:"دریافت", expense:"هزینه", salary:"حقوق", capital_in:"ورود سرمایه", capital_out:"برداشت سرمایه", add_party:"طرف‌حساب جدید", add_item:"کالای جدید", hawale:"حواله"};
+      const bar = document.createElement("div");
+      bar.style.cssText = "align-self:flex-end;display:flex;gap:8px;align-items:center;background:rgba(211,173,78,.08);border:1px solid rgba(211,173,78,.4);border-radius:12px;padding:8px 12px;font-size:11.5px;max-width:85%";
+      bar.innerHTML = `<span>آماده ثبت: <b>${labels[res.action.kind]||res.action.kind}</b></span>
+        <button class="btn sm gold" id="chatPostBtn" onclick="chatApply(this)">ثبت</button>`;
+      document.getElementById("chatLog").appendChild(bar);
+      document.getElementById("chatLog").scrollTop = 99999;
+    }
+  }catch(e){ wait.innerHTML = "خطا در ارتباط با سرور"; }
+}
+async function chatApply(btn){
+  btn.disabled = true; btn.textContent = "…";
+  const j = await applyParsed(window.chatAction);
+  if(j.ok){ btn.textContent = "ثبت شد ✓"; btn.style.borderColor = "rgba(62,207,142,.5)"; toast("سند ثبت شد"); await load(); }
+  else { btn.textContent = "خطا"; alert(j.err || "خطا در ثبت"); }
+}
+
+/* ═══════════ فرم‌های A5 ═══════════ */
+let formType = "sell";
+function fType(t){
+  formType = t;
+  document.getElementById("fSell").classList.toggle("on", t==="sell");
+  document.getElementById("fBuy").classList.toggle("on", t==="buy");
+}
+const cn = v => v ? v.toLocaleString("fa-IR") : "—";
+function printA5(kind){
+  const D2 = D;
+  const comp = D2.company || "شرکت";
+  const today = new Date().toLocaleDateString("fa-IR");
+  if(kind === "inv"){
+    const qty = parseFloat(document.getElementById("fQty").value)||0;
+    const rate = parseFloat(document.getElementById("fRate").value)||0;
+    const total = qty*rate;
+    const cur = document.getElementById("fCur").value;
+    const curName = cur==="IRT"?"تومان":cur==="USD"?"دلار":"درهم";
+    const no = document.getElementById("fInvNo").value || "—";
+    const date = document.getElementById("fInvDate").value || today;
+    const party = document.getElementById("fParty").value || "—";
+    const phone = document.getElementById("fPhone").value || "—";
+    const item = document.getElementById("fItem").value || "—";
+    const note = document.getElementById("fNote").value || "";
+    const title = formType==="sell" ? "فاکتور فروش" : "فاکتور خرید";
+    openA5(`
+      <div class="hd"><div><h1>${comp}</h1><div class="tt">${title}</div></div>
+      <div class="no">شماره: ${no}<br>تاریخ: ${date}</div></div>
+      <table class="info"><tr><td>مشتری: <b>${party}</b></td><td>تلفن: ${phone}</td></tr></table>
+      <table class="items">
+        <tr><th>شرح کالا</th><th>مقدار</th><th>نرخ (${curName})</th><th>مبلغ کل (تومان)</th></tr>
+        <tr><td>${item}</td><td>${cn(qty)}</td><td>${cn(rate)}</td><td><b>${cn(total)}</b></td></tr>
+        <tr class="sp"><td colspan="4"></td></tr>
+        <tr class="sp"><td colspan="4"></td></tr>
+        <tr class="tot"><td colspan="3">مبلغ قابل پرداخت</td><td>${cn(total)} تومان</td></tr>
+      </table>
+      ${note? `<div class="note">توضیحات: ${note}</div>`:""}
+      <div class="ft"><span>مهر و امضای فروشنده</span><span>امضای خریدار</span></div>`);
+  } else {
+    const no = document.getElementById("fHawNo").value || "—";
+    const date = document.getElementById("fHawDate").value || today;
+    const from = document.getElementById("fFrom").value || "—";
+    const to = document.getElementById("fTo").value || "—";
+    const kindH = document.getElementById("fHawKind").value;
+    const dest = document.getElementById("fDest").value || "—";
+    const amt = parseFloat(document.getElementById("fHawAmt").value)||0;
+    const cur = document.getElementById("fHawCur").value;
+    const curName = cur==="IRT"?"تومان":cur==="USD"?"دلار":"درهم";
+    const rate = parseFloat(document.getElementById("fHawRate").value)||0;
+    const note = document.getElementById("fHawNote").value || "";
+    openA5(`
+      <div class="hd"><div><h1>${comp}</h1><div class="tt">برگه حواله ${kindH}</div></div>
+      <div class="no">شماره: ${no}<br>تاریخ: ${date}</div></div>
+      <table class="info">
+        <tr><td>حواله‌دهنده: <b>${from}</b></td></tr>
+        <tr><td>حواله‌گیرنده: <b>${to}</b></td></tr>
+        <tr><td>مقصد: ${dest}</td></tr>
+      </table>
+      <table class="items">
+        <tr><th>مبلغ حواله</th><th>ارز</th>${rate? `<th>نرخ (تومان)</th><th>معادل تومان</th>`:""}</tr>
+        <tr><td><b>${cn(amt)}</b></td><td>${curName}</td>${rate? `<td>${cn(rate)}</td><td><b>${cn(amt*rate)}</b></td>`:""}</tr>
+      </table>
+      ${note? `<div class="note">توضیحات: ${note}</div>`:""}
+      <div class="sec-note">این حواله با مسئولیت طرفین انجام شده است.</div>
+      <div class="ft"><span>مهر و امضای صرافی</span><span>امضای حواله‌دهنده</span></div>`);
+  }
+}
+function openA5(inner){
+  const html = `<html dir="rtl"><head><meta charset="utf-8"><title>فرم A5</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+  <style>
+    @page{size:148mm 210mm;margin:9mm}
+    body{font-family:Vazirmatn,sans-serif;color:#111;font-size:11px;padding:0}
+    h1{font-size:16px;margin:0}
+    .hd{border-bottom:1.5px solid #111;padding-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end}
+    .tt{font-size:12px;color:#444;margin-top:2px}
+    .no{text-align:left;font-size:10.5px;color:#333}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    .info td{padding:5px 2px;font-size:11px;border:none}
+    .items th{border:1px solid #999;background:#f2f2f2;padding:6px;font-size:10.5px;text-align:right}
+    .items td{border:1px solid #999;padding:7px 6px;font-size:11px;text-align:right}
+    .items td b{font-size:12px}
+    .items .sp td{border:1px solid #bbb;height:16px}
+    .items .tot td{font-weight:800;background:#fafafa;font-size:12px}
+    .note{margin-top:10px;font-size:10.5px;color:#333;border-top:1px dashed #999;padding-top:6px}
+    .sec-note{margin-top:8px;font-size:9.5px;color:#666}
+    .ft{margin-top:26px;display:flex;justify-content:space-between;font-size:10px;color:#444}
+  </style></head><body>${inner}</body></html>`;
+  // در اپ اندروید: چاپ native با PrintManager (سایز A5)
+  if (window.Android && Android.printA5) { Android.printA5(html); return; }
+  const w = window.open("", "_blank");
+  w.document.write(html);
+  w.document.close();
+  setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 400);
+}
+
+/* ═══════════ manual tx ═══════════ */
+let kind = "buy";
+function hawRate(wrapId, cur){ document.getElementById(wrapId).style.display = cur==="IRT" ? "none":"block"; }
+function fillAccs(){
+  const opts = '<option value="cash">صندوق</option><option value="bank">بانک</option>' +
+    D.parties.map(x=>`<option value="party:${x.id}">${x.name}</option>`).join("");
+  document.getElementById("fromAcc").innerHTML = opts;
+  document.getElementById("toAcc").innerHTML = opts;
+}
+function setK(k){
+  kind = k;
+  ["kBuy","kSell","kPay","kRec","kExp","kCap","kHaw"].forEach(id=>document.getElementById(id).classList.remove("on"));
+  document.getElementById("k"+(k==="exp"?"Exp":k==="cap"?"Cap":k==="haw"?"Haw":k[0].toUpperCase()+k.slice(1))).classList.add("on");
+  const goods = (k==="buy"||k==="sell");
+  document.getElementById("hawRow").style.display = k==="haw" ? "block":"none";
+  document.getElementById("stdRow").style.display = k==="haw" ? "none":"block";
+  if(k==="haw"){ fillAccs(); return; }
+  document.getElementById("qtyRow").style.display = goods?"grid":"none";
+  document.getElementById("amtRow").style.display = goods?"none":"block";
+  document.getElementById("lblItem").style.display = goods?"block":"none";
+  document.getElementById("item").style.display = goods?"block":"none";
+  document.getElementById("lblParty").style.display = (k==="pay"||k==="rec"||goods)?"block":"none";
+  document.getElementById("party").style.display = (k==="pay"||k==="rec"||goods)?"block":"none";
+  fillSelects();
+}
+function curChg(){ document.getElementById("rateWrap").style.display = document.getElementById("cur").value==="IRT" ? "none":"block"; }
+function fillSelects(){
+  document.getElementById("item").innerHTML = D.items.map(i=>`<option value="${i.id}" data-u="${i.unit}">${i.name}</option>`).join("");
+  const p = document.getElementById("party");
+  if(kind==="buy") p.innerHTML = '<option value="">تأمین‌کننده — تسویه نقدی</option>'+D.parties.map(x=>`<option value="${x.id}">${x.name}</option>`).join("");
+  else if(kind==="sell") p.innerHTML = '<option value="">فروش نقدی</option>'+D.parties.map(x=>`<option value="${x.id}">${x.name}</option>`).join("");
+  else p.innerHTML = D.parties.map(x=>`<option value="${x.id}">${x.name}</option>`).join("");
+}
+async function postTx(){
+  if(kind==="haw"){
+    const body = {kind:"hawale",
+      from_acc: document.getElementById("fromAcc").value,
+      to_acc: document.getElementById("toAcc").value,
+      amt1: parseFloat(document.getElementById("amt1").value)||0,
+      cur1: document.getElementById("cur1").value,
+      rate1: parseFloat(document.getElementById("rate1").value)||0,
+      amt2: parseFloat(document.getElementById("amt2").value)||0,
+      cur2: document.getElementById("cur2").value,
+      rate2: parseFloat(document.getElementById("rate2").value)||0,
+      desc: document.getElementById("hawDesc").value};
+    if(document.getElementById("fromAcc").value === document.getElementById("toAcc").value) return alert("حساب مبدأ و مقصد یکسان است");
+    const j = await api("post_tx", body);
+    if(!j.ok) return alert(j.err);
+    toast(j.diff>0 ? "حواله ثبت شد — سود "+fmt(j.diff)+" تومان" : (j.diff<0 ? "حواله ثبت شد — کارمزد "+fmt(-j.diff)+" تومان" : "حواله ثبت شد"));
+    ["amt1","amt2","rate1","rate2","hawDesc"].forEach(id=>document.getElementById(id).value="");
+    await load(); return;
+  }
+  const cur = document.getElementById("cur").value;
+  const body = {kind: kind, cur, rate: parseFloat(document.getElementById("rate").value)||0};
+  if(kind==="buy"||kind==="sell"){
+    const sel = document.getElementById("item"); body.item = +sel.value; body.item_name = sel.options[sel.selectedIndex].text;
+    body.unit = sel.options[sel.selectedIndex].dataset.u||"عدد";
+    body.qty = parseFloat(document.getElementById("qty").value)||0;
+    body.rate = parseFloat(document.getElementById("trate").value)||0;
+    body.party = document.getElementById("party").value ? +document.getElementById("party").value : 0;
+    body.party_name = document.getElementById("party").value ? document.getElementById("party").options[document.getElementById("party").selectedIndex].text : "";
+    if(!body.qty || !body.rate) return alert("مقدار و نرخ را وارد کنید");
+  } else if(kind==="pay"||kind==="rec"){
+    body.party = +document.getElementById("party").value;
+    body.party_name = document.getElementById("party").options[document.getElementById("party").selectedIndex].text;
+    body.amt = parseFloat(document.getElementById("amt").value)||0;
+    if(!body.party || !body.amt) return alert("طرف‌حساب و مبلغ را انتخاب کنید");
+  } else {
+    body.amt = parseFloat(document.getElementById("amt").value)||0;
+    body.desc = document.getElementById("desc").value;
+    if(!body.amt) return alert("مبلغ را وارد کنید");
+  }
+  const j = await api("post_tx", body);
+  if(!j.ok) return alert(j.err);
+  toast("سند ثبت شد");
+  ["qty","trate","amt","desc"].forEach(id=>document.getElementById(id).value="");
+  await load();
+}
+function delDoc(jid){ if(confirm("این سند حذف شود؟")) api("delete_doc",{jid}).then(()=>load()); }
+
+/* ═══════════ parties / staff ═══════════ */
+async function addParty(){
+  const n = document.getElementById("newParty").value.trim(); if(!n) return;
+  await api("add_party",{name:n, phone:document.getElementById("newPhone").value});
+  document.getElementById("newParty").value=""; document.getElementById("newPhone").value=""; toast("طرف‌حساب ثبت شد"); load();
+}
+async function addStaff(){
+  const n = document.getElementById("newStaff").value.trim(); if(!n) return;
+  await api("add_staff",{name:n, salary:document.getElementById("newSal").value||0});
+  document.getElementById("newStaff").value=""; document.getElementById("newSal").value=""; toast("پرسنل ثبت شد"); load();
+}
+async function payStaff(id, name){
+  const amt = prompt("حقوق "+name+" — مبلغ (تومان):");
+  if(!amt) return;
+  const j = await api("post_tx",{kind:"salary", amt:parseFloat(amt), staff_name:name});
+  if(!j.ok) return alert(j.err);
+  toast("حقوق پرداخت شد"); load();
+}
+
+/* ═══════════ render ═══════════ */
+async function renderAll(){
+  document.getElementById("companyName").textContent = D.company||"شرکت من";
+  document.getElementById("companyNameIn").value = D.company||"";
+  const t = D.trial;
+  const cash = t.rows.filter(r=>r.acct==="cash"||r.acct==="bank").reduce((s,r)=>s+r.dr-r.cr,0);
+  document.getElementById("cashV").textContent = fmt(cash);
+  let ar = 0;
+  t.rows.filter(r=>r.acct.startsWith("party:")).forEach(r=>{ const b=r.dr-r.cr; if(b>0) ar+=b; });
+  document.getElementById("arV").textContent = fmt(ar);
+  const p = await api("pnl");
+  const el = document.getElementById("pnlV");
+  el.textContent = (p.net>=0?"+":"−")+fmt(Math.abs(p.net));
+  el.className = "v " + (p.net>=0?"ok":"bad");
+  window._pnl = p;
+  setK(kind);
+  document.getElementById("journal").innerHTML = D.journal.map(j=>
+    `<div class="doc"><div><div class="t">${j.desc}</div><div class="m">سند ${j.id} · ${j.ts}</div></div>
+     <div class="side">${j.kind==="buy"||j.kind==="sell"?`<button class="iconbtn" onclick="printInv(${j.id})">فاکتور</button>`:""}<button class="iconbtn" onclick="delDoc(${j.id})">حذف</button></div></div>`).join("") || '<div class="empty">سندی ثبت نشده است</div>';
+  document.getElementById("partyList").innerHTML = D.parties.map(pt=>
+    `<div class="item-row"><div><div class="t">${pt.name}</div><div class="m">${pt.phone||"—"}</div></div></div>`).join("") || '<div class="empty">طرف‌حسابی ثبت نشده است</div>';
+  document.getElementById("ledParty").innerHTML = D.parties.map(pt=>`<option value="${pt.id}">${pt.name}</option>`).join("");
+  document.getElementById("invList").innerHTML = D.invoices.map(v=>{
+    const j = D.journal.find(x=>x.id===v.jid);
+    const pt = D.parties.find(x=>x.id===v.party);
+    return `<div class="doc"><div><div class="t">فاکتور ${v.type==="buy"?"خرید":"فروش"} شماره ${v.no}</div>
+      <div class="m">${j?j.desc:""}${pt?" — "+pt.name:""}</div></div>
+      <div class="side"><button class="iconbtn" onclick="printInv(${v.jid})">چاپ</button></div></div>`;
+  }).join("") || '<div class="empty">فاکتوری صادر نشده است</div>';
+  document.getElementById("staffList").innerHTML = D.staff.map(s=>
+    `<div class="item-row"><div><div class="t">${s.name}</div><div class="m">حقوق ماهانه ${fmt(s.salary)} تومان</div></div>
+     <button class="iconbtn" onclick="payStaff(${s.id},'${s.name}')">پرداخت حقوق</button></div>`).join("") || '<div class="empty">پرسنلی ثبت نشده است</div>';
+  const q = window._pnl;
+  document.getElementById("pnlBox").innerHTML = `<table>
+    <tr><td>درآمد فروش</td><td class="dr">${fmt(q.sales)}</td></tr>
+    <tr><td>بهای تمام‌شده کالای فروش‌رفته</td><td class="cr">${fmt(q.cogs)}</td></tr>
+    <tr class="tot"><td>سود ناخالص</td><td class="${q.gross>=0?'pos':'neg'}" style="direction:ltr;text-align:left">${fmt(q.gross)}</td></tr>
+    <tr><td>هزینه حقوق</td><td class="cr">${fmt(q.salary)}</td></tr>
+    <tr><td>اجاره و اداری</td><td class="cr">${fmt(q.rent)}</td></tr>
+    <tr><td>سایر هزینه‌ها</td><td class="cr">${fmt(q.misc)}</td></tr>
+    ${q.fee ? `<tr><td>سود حواله</td><td class="${q.fee>=0?'dr':'cr'}">${fmt(q.fee)}</td></tr>`:""}
+    <tr class="tot"><td>سود خالص</td><td class="${q.net>=0?'pos':'neg'}" style="direction:ltr;text-align:left">${fmt(q.net)}</td></tr></table>`;
+  document.getElementById("trialBox").innerHTML = `<table><tr><th>حساب</th><th style="text-align:left">بدهکار</th><th style="text-align:left">بستانکار</th></tr>
+    ${t.rows.map(r=>`<tr><td>${r.name}</td><td class="dr">${r.dr?fmt(r.dr):""}</td><td class="cr">${r.cr?fmt(r.cr):""}</td></tr>`).join("")}
+    <tr class="tot"><td>جمع کل</td><td class="dr">${fmt(t.td)}</td><td class="cr">${fmt(t.tc)}</td></tr></table>`;
+  document.getElementById("trialOk").textContent = t.ok ? "دفترها تراز است." : "عدم تراز در دفاتر!";
+}
+async function ledger(){
+  const id = document.getElementById("ledParty").value; if(!id) return;
+  const j = await api("party_ledger",{id:+id});
+  document.getElementById("ledgerBox").innerHTML = j.rows.length ?
+    `<table><tr><th>تاریخ</th><th>شرح</th><th style="text-align:left">بدهکار</th><th style="text-align:left">بستانکار</th><th style="text-align:left">مانده</th></tr>
+     ${j.rows.map(r=>`<tr><td>${r.date}</td><td>${r.desc}</td><td class="dr">${r.dr?fmt(r.dr):""}</td><td class="cr">${r.cr?fmt(r.cr):""}</td><td class="n">${fmt(r.bal)}</td></tr>`).join("")}</table>
+     <div class="sec-note">مانده حساب: ${j.bal>0?'بدهکار '+fmt(j.bal)+' تومان':(j.bal<0?'بستانکار '+fmt(-j.bal)+' تومان':'تسویه')}</div>`
+    : '<div class="empty">تراکنشی ثبت نشده است</div>';
+}
+function printInv(jid){
+  api("invoice",{jid}).then(j=>{
+    if(!j.ok) return alert(j.err);
+    const v = j.inv;
+    openInvoice(v);
+  }).catch(e=>{
+    // آفلاین: ساخت فاکتور از آینه محلی
+    const inv = (D.invoices||[]).find(x=>x.jid===jid);
+    if(!inv) return alert("فاکتور در حالت آفلاین در دسترس نیست");
+    const it = (D.items||[]).find(i=>i.id===inv.item)||{name:"—",unit:""};
+    const pt = (D.parties||[]).find(p=>p.id===inv.party)||{name:"نقد", phone:""};
+    const j = (D.journal||[]).find(x=>x.id===jid)||{};
+    openInvoice({no:inv.no, type:inv.type, date:j.date||"", party:pt.name, party_phone:pt.phone||"",
+      item:it.name, unit:it.unit||"", qty:inv.qty, rate:inv.rate, cur:inv.cur, total:inv.qty*inv.rate, company:D.company||"شرکت"});
+  });
+}
+function openInvoice(v){
+    const w = window.open("", "_blank");
+    w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>فاکتور ${v.no}</title>
+    <style>body{font-family:Vazirmatn,sans-serif;padding:40px;color:#111}h1{font-size:20px;margin:0}
+    .hd{border-bottom:2px solid #111;padding-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end}
+    table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #999;padding:10px;text-align:right;font-size:13px}
+    th{background:#f2f2f2}.tot{font-weight:800}.ft{margin-top:40px;font-size:11px;color:#555;display:flex;justify-content:space-between}</style></head><body>
+    <div class="hd"><div><h1>${v.company}</h1><div style="font-size:12px;margin-top:4px">${v.type==="buy"?"فاکتور خرید":"فاکتور فروش"}</div></div>
+    <div style="text-align:left;font-size:12px">شماره ${v.no}<br>تاریخ ${v.date}</div></div>
+    <p style="font-size:13px;margin-top:18px"><b>طرف حساب:</b> ${v.party} ${v.party_phone?" — "+v.party_phone:""}</p>
+    <table><tr><th>شرح کالا</th><th>مقدار</th><th>نرخ</th><th>ارز</th><th>مبلغ کل</th></tr>
+    <tr><td>${v.item}</td><td>${v.qty} ${v.unit}</td><td>${v.rate.toLocaleString("fa-IR")}</td><td>${v.cur==="IRT"?"تومان":v.cur}</td>
+    <td class="tot">${Math.round(v.total).toLocaleString("fa-IR")} تومان</td></tr></table>
+    <div class="ft"><span>مهر و امضای فروشنده</span><span>امضای خریدار</span></div>
+    </body></html>`);
+    w.document.close();
+    setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 400);
+}
+function show(v){
+  const map = {ai:"Ai", chat:"Chat", tx:"Tx", par:"Par", invv:"Invv", stf:"Stf", rep:"Rep", form:"Form", set:"Set"};
+  Object.values(map).forEach(x=>document.getElementById("v"+x).style.display="none");
+  document.getElementById("v"+map[v]).style.display="block";
+  ["bAi","bChat","bTx","bPar","bInv","bStf","bRep","bForm","bSet"].forEach(id=>document.getElementById(id).classList.remove("on"));
+  document.getElementById("b"+({ai:"Ai",chat:"Chat",tx:"Tx",par:"Par",invv:"Inv",stf:"Stf",rep:"Rep",form:"Form",set:"Set"})[v]).classList.add("on");
+  if(v==="par") ledger(); if(v==="rep") renderAll();
+}
+async function showApiKey(){
+  const j = await api("get_apikey");
+  const el = document.getElementById("apiKeyBox");
+  el.style.display = "block";
+  el.textContent = j.apikey;
+}
+async function copyApiKey(){
+  const j = await api("get_apikey");
+  try{ await navigator.clipboard.writeText(j.apikey); toast("کلید کپی شد"); }catch(e){ alert(j.apikey); }
+}
+async function setCompany(){ const j=await api("set_company",{name:document.getElementById("companyNameIn").value}); if(j.ok){toast("نام شرکت ثبت شد"); load();} }
+async function setPin(){
+  const p = document.getElementById("newPin").value;
+  if(p && p.length>=4){ await api("set_pin",{pin:p}); toast("رمز تغییر کرد"); document.getElementById("newPin").value=""; }
+  else alert("رمز باید حداقل ۴ رقم باشد");
+}
+async function backup(){
+  const j = await api("backup");
+  const a = document.createElement("a");
+  a.href = "data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(j.data));
+  a.download = "hamyar-backup-"+new Date().toISOString().slice(0,10)+".json"; a.click();
+}
+</script>
+</body>
+</html>
