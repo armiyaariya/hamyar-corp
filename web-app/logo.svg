@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#1c2637"/>
+      <stop offset="100%" stop-color="#0a0d12"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7e3a6"/>
+      <stop offset="45%" stop-color="#d9b45e"/>
+      <stop offset="100%" stop-color="#a3762a"/>
+    </linearGradient>
+    <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0d489"/>
+      <stop offset="50%" stop-color="#c39a3f"/>
+      <stop offset="100%" stop-color="#8a6a28"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- badge -->
+  <rect x="2" y="2" width="116" height="116" rx="30" fill="url(#bg)"/>
+  <rect x="2" y="2" width="116" height="116" rx="30" fill="none" stroke="url(#goldRing)" stroke-width="2.6"/>
+  <circle cx="60" cy="60" r="47" fill="none" stroke="url(#goldRing)" stroke-width="1.4" opacity="0.85"/>
+  <circle cx="60" cy="60" r="43.5" fill="none" stroke="#5d4b1f" stroke-width="0.8" opacity="0.6"/>
+
+  <!-- four A monogram (2x2) -->
+  <g filter="url(#glow)" stroke="url(#gold)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- top-left -->
+    <path d="M 33 49 L 40 29 L 47 49 M 36.2 42.5 L 43.8 42.5"/>
+    <!-- top-right -->
+    <path d="M 73 49 L 80 29 L 87 49 M 76.2 42.5 L 83.8 42.5"/>
+    <!-- bottom-left -->
+    <path d="M 33 89 L 40 69 L 47 89 M 36.2 82.5 L 43.8 82.5"/>
+    <!-- bottom-right -->
+    <path d="M 73 89 L 80 69 L 87 89 M 76.2 82.5 L 83.8 82.5"/>
+  </g>
+  <!-- diamond accent -->
+  <path d="M 60 8.5 L 63.4 12 L 60 15.5 L 56.6 12 Z" fill="url(#gold)"/>
+  <path d="M 60 104.5 L 63.4 108 L 60 111.5 L 56.6 108 Z" fill="url(#gold)" opacity="0.9"/>
+</svg>

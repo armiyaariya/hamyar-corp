@@ -618,6 +618,9 @@ class H(BaseHTTPRequestHandler):
         elif self.path == "/icon.png":
             with open("/opt/hamyar-corp/icon.png", "rb") as f:
                 self._send(200, f.read(), "image/png")
+        elif self.path == "/logo.svg":
+            with open("/opt/hamyar-corp/logo.svg", "rb") as f:
+                self._send(200, f.read(), "image/svg+xml")
         elif self.path == "/app.apk":
             with open("/opt/hamyar-corp/app.apk", "rb") as f:
                 self._send(200, f.read(), "application/vnd.android.package-archive")
