@@ -44,15 +44,24 @@ header{padding:22px 2px 0}
 
 /* ───────── ticker ───────── */
 #prices{
-  display:flex;gap:0;overflow-x:auto;white-space:nowrap;margin:16px 0 14px;
+  display:flex;gap:4px;flex-wrap:wrap;white-space:nowrap;margin:16px 0 14px;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  padding:6px 0;
 }
-#prices::-webkit-scrollbar{display:none}
-.px{flex:0 0 auto;display:flex;align-items:baseline;gap:7px;padding:9px 16px;border-left:1px solid var(--line);font-size:11px;color:var(--muted)}
+.px{flex:0 0 auto;display:flex;flex-direction:row-reverse;align-items:center;gap:9px;padding:9px 16px;border-left:1px solid var(--line);font-size:11px;color:var(--muted)}
 .px:last-child{border-left:none}
-.px .n{font-size:12.5px;font-weight:700;color:var(--text);direction:ltr;letter-spacing:-.2px}
+.px .n{font-size:13px;font-weight:700;color:var(--text);direction:ltr;letter-spacing:-.2px}
 .px.gold .n{color:var(--gold2)}
+/* آیکون شیشه‌ای رنگی قیمت‌ها */
+.gic{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+  display:inline-flex;align-items:center;justify-content:center;font-size:17px;
+  background:linear-gradient(140deg, color-mix(in srgb, var(--c) 55%, rgba(255,255,255,.18)), color-mix(in srgb, var(--c) 20%, rgba(0,0,0,.25)));
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 4px rgba(0,0,0,.4), 0 3px 7px rgba(0,0,0,.45);
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+}
 
 /* ───────── kpi ───────── */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
@@ -714,13 +723,14 @@ async function loadPrices(){
     const p = (await (await fetch("/prices")).json()).prices;
     localStorage.setItem("hc_px", JSON.stringify({usd_irt:p.usd_irt, aed_irt:p.aed_irt}));
     const f = n => n ? Math.round(n).toLocaleString("fa-IR") : "—";
+    const G = (c,e) => `<span class="gic" style="--c:${c}">${e}</span>`;
     let h = "";
-    if(p.gold18_irt) h += `<span class="px gold">طلا ۱۸ <b class="n">${f(p.gold18_irt)}</b> ت</span>`;
-    if(p.xau_usd) h += `<span class="px gold">اونس <b class="n">$${p.xau_usd.toLocaleString("en-US")}</b></span>`;
-    if(p.usd_irt) h += `<span class="px">دلار <b class="n">${f(p.usd_irt)}</b> ت</span>`;
-    if(p.aed_irt) h += `<span class="px">درهم <b class="n">${f(p.aed_irt)}</b> ت</span>`;
-    if(p.oil_wti) h += `<span class="px">نفت WTI <b class="n">$${p.oil_wti}</b></span>`;
-    if(p.oil_brent) h += `<span class="px">برنت <b class="n">$${p.oil_brent}</b></span>`;
+    if(p.gold18_irt) h += `<span class="px gold">${G("#d3ad4e","🥇")}طلا ۱۸ <b class="n">${f(p.gold18_irt)}</b> ت</span>`;
+    if(p.xau_usd) h += `<span class="px gold">${G("#f0d489","🪙")}اونس <b class="n">$${p.xau_usd.toLocaleString("en-US")}</b></span>`;
+    if(p.usd_irt) h += `<span class="px">${G("#3ecf8e","💵")}دلار <b class="n">${f(p.usd_irt)}</b> ت</span>`;
+    if(p.aed_irt) h += `<span class="px">${G("#06b6d4","💳")}درهم <b class="n">${f(p.aed_irt)}</b> ت</span>`;
+    if(p.oil_wti) h += `<span class="px">${G("#8a93a3","🛢️")}نفت WTI <b class="n">$${p.oil_wti}</b></span>`;
+    if(p.oil_brent) h += `<span class="px">${G("#784422","🛢️")}برنت <b class="n">$${p.oil_brent}</b></span>`;
     h += `<span class="px" style="color:var(--dim);border:none">${new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})}</span>`;
     document.getElementById("prices").innerHTML = h;
   }catch(e){}
