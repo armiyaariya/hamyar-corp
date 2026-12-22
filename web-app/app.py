@@ -376,6 +376,46 @@ def get_prices():
     PRICES_CACHE["ts"] = t.time(); PRICES_CACHE["data"] = out
     return out
 
+NEWS_CACHE = {"ts": 0, "data": []}
+NEWS_SOURCES = [
+    ("تجارت‌نیوز", "https://www.tejaratnews.com/rss"),
+    ("دنیای اقتصاد", "https://donya-e-eqtesad.com/rss"),
+    ("مهر — اقتصاد", "https://www.mehrnews.com/rss/tp/289"),
+]
+NEWS_CATS = [
+    ("نفت", r"نفت|اوپک|برنت|بنزین|پالایش|گاز"),
+    ("طلا", r"طلا|سکه|اونس"),
+    ("امارات", r"امارات|درهم|دبی|ابوظبی"),
+    ("بورس", r"بورس|سهام|فرابورس|شاخص"),
+]
+def get_news():
+    import re, html as _h, subprocess, time as t
+    if NEWS_CACHE["data"] and t.time() - NEWS_CACHE["ts"] < 1800:
+        return NEWS_CACHE["data"]
+    items, seen = [], set()
+    for src, url in NEWS_SOURCES:
+        try:
+            rss = subprocess.run(["curl", "-sL", "--max-time", "15", url,
+                "-H", "User-Agent: Mozilla/5.0"], capture_output=True, text=True).stdout
+            for m in re.findall(r"<item>(.*?)</item>", rss, re.S)[:12]:
+                ti = re.search(r"<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", m, re.S)
+                li = re.search(r"<link>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</link>", m, re.S)
+                dt = re.search(r"<pubDate>(.*?)</pubDate>", m, re.S)
+                if not ti: continue
+                tt = _h.unescape(ti.group(1)).strip()
+                if not re.search(r"[\u0600-\u06FF]", tt) or tt in seen: continue
+                seen.add(tt)
+                cat = "ایران"
+                for cname, pat in NEWS_CATS:
+                    if re.search(pat, tt): cat = cname; break
+                items.append({"cat": cat, "t": tt, "url": (li.group(1).strip() if li else ""),
+                              "s": src, "d": dt.group(1) if dt else ""})
+        except Exception:
+            pass
+    if items:
+        NEWS_CACHE["ts"] = t.time(); NEWS_CACHE["data"] = items[:24]
+    return NEWS_CACHE["data"]
+
 def resolve_acc(c, name):
     if not name: return ACC_CASH
     n = name.strip()
@@ -609,6 +649,8 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/prices":
             return self._send(200, json.dumps({"ok": True, "prices": get_prices()}, ensure_ascii=False))
+        if self.path == "/news":
+            return self._send(200, json.dumps({"ok": True, "news": get_news()}, ensure_ascii=False))
         if self.path.split("?")[0] == "/":
             with open("/opt/hamyar-corp/index.html", encoding="utf-8") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")

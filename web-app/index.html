@@ -75,12 +75,30 @@ nav button{display:flex;align-items:center;gap:6px}
 .ic.p{background-color:#8b5cf6}.ic.b{background-color:#3b82f6}.ic.g{background-color:#10b981}
 .ic.c{background-color:#06b6d4}.ic.a{background-color:#f59e0b}.ic.o{background-color:#f97316}
 .ic.r{background-color:#ef4444}.ic.k{background-color:#ec4899}.ic.s{background-color:#64748b}
+.ic.n{background-color:#14b8a6}
+/* منوی ستونی سمت راست (صفحه‌های بزرگ مثل آیپد) */
+@media (min-width: 720px){
+  nav{
+    flex-direction:column; width:132px; flex:none;
+    position:fixed; top:110px; right:max(12px, calc(50% - 320px - 146px));
+    max-height:calc(100vh - 130px); overflow-y:auto; scrollbar-width:none; margin:0;
+  }
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:none; padding:10px 10px}
+  .wrap{padding-right:148px}
+}
 nav button.on .ic{transform:translateY(-1px) scale(1.08)}
 /* کارت‌های عمیق‌تر */
 .card{position:relative}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(155deg,rgba(255,255,255,.045),transparent 40%)}
 h2{position:relative;z-index:1}
+/* ردیف خبر */
+.newsrow{display:flex;align-items:flex-start;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text)}
+.newsrow:last-child{border-bottom:none}
+.newsrow:active{background:rgba(255,255,255,.04)}
+.ntag{flex:0 0 auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:1px}
+.ntxt{font-size:12.5px;line-height:1.8}
 
 nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -219,6 +237,7 @@ td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
   <button id="bStf" onclick="show('stf')"><span class="ic o">👤</span>پرسنل</button>
   <button id="bRep" onclick="show('rep')"><span class="ic r">📊</span>گزارش‌ها</button>
   <button id="bForm" onclick="show('form')"><span class="ic k">🖨️</span>فرم‌ها</button>
+  <button id="bNews" onclick="show('news')"><span class="ic n">📰</span>اخبار</button>
   <button id="bSet" onclick="show('set')"><span class="ic s">⚙️</span>تنظیمات</button>
 </nav>
 
@@ -418,6 +437,13 @@ td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 </div>
 
 <!-- تنظیمات -->
+<div id="vNews" style="display:none">
+  <div class="card">
+    <h2>📰 اخبار روز مالی</h2>
+    <div style="font-size:10.5px;color:var(--dim);margin:6px 0 10px">نفت • طلا • امارات • ایران • بورس — هر ۳۰ دقیقه به‌روز می‌شود (منابع: تجارت‌نیوز، دنیای اقتصاد، مهر)</div>
+    <div id="newsList"><div class="empty">در حال دریافت اخبار…</div></div>
+  </div>
+</div>
 <div id="vSet" style="display:none">
   <div class="card">
     <h2>تنظیمات شرکت</h2>
@@ -1078,12 +1104,28 @@ function openInvoice(v){
     setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 400);
 }
 function show(v){
-  const map = {ai:"Ai", chat:"Chat", tx:"Tx", par:"Par", invv:"Invv", stf:"Stf", rep:"Rep", form:"Form", set:"Set"};
+  const map = {ai:"Ai", chat:"Chat", tx:"Tx", par:"Par", invv:"Invv", stf:"Stf", rep:"Rep", form:"Form", set:"Set", news:"News"};
   Object.values(map).forEach(x=>document.getElementById("v"+x).style.display="none");
   document.getElementById("v"+map[v]).style.display="block";
-  ["bAi","bChat","bTx","bPar","bInv","bStf","bRep","bForm","bSet"].forEach(id=>document.getElementById(id).classList.remove("on"));
-  document.getElementById("b"+({ai:"Ai",chat:"Chat",tx:"Tx",par:"Par",invv:"Inv",stf:"Stf",rep:"Rep",form:"Form",set:"Set"})[v]).classList.add("on");
-  if(v==="par") ledger(); if(v==="rep") renderAll();
+  const bm = {ai:"Ai",chat:"Chat",tx:"Tx",par:"Par",invv:"Inv",stf:"Stf",rep:"Rep",form:"Form",set:"Set",news:"News"};
+  ["bAi","bChat","bTx","bPar","bInv","bStf","bRep","bForm","bNews","bSet"].forEach(id=>document.getElementById(id).classList.remove("on"));
+  document.getElementById("b"+bm[v]).classList.add("on");
+  if(v==="par") ledger(); if(v==="rep") renderAll(); if(v==="news") loadNews();
+}
+const CAT_TAG = {نفت:["نفت","#ef4444"], طلا:["طلا","#d3ad4e"], امارات:["امارات","#06b6d4"], ایران:["ایران","#3ecf8e"], بورس:["بورس","#5b86ff"]};
+async function loadNews(){
+  const el = document.getElementById("newsList");
+  try{
+    const r = await fetch("/news"); const d = await r.json();
+    const items = d.news || [];
+    if(!items.length){ el.innerHTML = '<div class="empty">الان خبری دریافت نشد — بعداً دوباره باز کن</div>'; return; }
+    el.innerHTML = items.map(n=>{
+      const tg = CAT_TAG[n.cat] || [n.cat,"#8a93a3"];
+      return `<a class="newsrow" href="${n.url}" target="_blank" rel="noopener">
+        <span class="ntag" style="background:${tg[1]}22;color:${tg[1]};border:1px solid ${tg[1]}55">${tg[0]}</span>
+        <span class="ntxt">${n.t}</span></a>`;
+    }).join("");
+  }catch(e){ el.innerHTML = '<div class="empty">خطا در دریافت اخبار (آفلاین؟)</div>'; }
 }
 async function showApiKey(){
   const j = await api("get_apikey");
