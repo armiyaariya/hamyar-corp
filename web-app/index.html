@@ -62,7 +62,26 @@ header{padding:22px 2px 0}
 .kpi .v{font-size:17px;font-weight:800;direction:ltr;text-align:right;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 .kpi .v.ok{color:var(--green)} .kpi .v.bad{color:var(--red)}
 
-/* ───────── nav ───────── */
+/* ───────── آیکون‌های رنگی سه‌بعدی ───────── */
+nav button{display:flex;align-items:center;gap:6px}
+.ic{
+  width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;flex:0 0 auto;
+  background:linear-gradient(150deg,rgba(255,255,255,.35),rgba(0,0,0,.35) 55%,rgba(255,255,255,.12));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.45),
+             0 2px 4px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08);
+  text-shadow:0 -1px 1px rgba(0,0,0,.5), 0 1px 1px rgba(255,255,255,.25);
+}
+.ic.p{background-color:#8b5cf6}.ic.b{background-color:#3b82f6}.ic.g{background-color:#10b981}
+.ic.c{background-color:#06b6d4}.ic.a{background-color:#f59e0b}.ic.o{background-color:#f97316}
+.ic.r{background-color:#ef4444}.ic.k{background-color:#ec4899}.ic.s{background-color:#64748b}
+nav button.on .ic{transform:translateY(-1px) scale(1.08)}
+/* کارت‌های عمیق‌تر */
+.card{position:relative}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,255,255,.045),transparent 40%)}
+h2{position:relative;z-index:1}
+
 nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{
@@ -192,15 +211,15 @@ td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 </div>
 
 <nav>
-  <button id="bAi" class="on" onclick="show('ai')">دستیار</button>
-  <button id="bChat" onclick="show('chat')">گفتگو</button>
-  <button id="bTx" onclick="show('tx')">ثبت سند</button>
-  <button id="bPar" onclick="show('par')">طرف‌حساب‌ها</button>
-  <button id="bInv" onclick="show('invv')">فاکتورها</button>
-  <button id="bStf" onclick="show('stf')">پرسنل</button>
-  <button id="bRep" onclick="show('rep')">گزارش‌ها</button>
-  <button id="bForm" onclick="show('form')">فرم‌ها</button>
-  <button id="bSet" onclick="show('set')">تنظیمات</button>
+  <button id="bAi" class="on" onclick="show('ai')"><span class="ic p">🤖</span>دستیار</button>
+  <button id="bChat" onclick="show('chat')"><span class="ic b">💬</span>گفتگو</button>
+  <button id="bTx" onclick="show('tx')"><span class="ic g">📝</span>ثبت سند</button>
+  <button id="bPar" onclick="show('par')"><span class="ic c">👥</span>طرف‌حساب‌ها</button>
+  <button id="bInv" onclick="show('invv')"><span class="ic a">🧾</span>فاکتورها</button>
+  <button id="bStf" onclick="show('stf')"><span class="ic o">👤</span>پرسنل</button>
+  <button id="bRep" onclick="show('rep')"><span class="ic r">📊</span>گزارش‌ها</button>
+  <button id="bForm" onclick="show('form')"><span class="ic k">🖨️</span>فرم‌ها</button>
+  <button id="bSet" onclick="show('set')"><span class="ic s">⚙️</span>تنظیمات</button>
 </nav>
 
 <!-- دستیار -->
@@ -995,7 +1014,7 @@ async function renderAll(){
     const pt = D.parties.find(x=>x.id===v.party);
     return `<div class="doc"><div><div class="t">فاکتور ${v.type==="buy"?"خرید":"فروش"} شماره ${v.no}</div>
       <div class="m">${j?j.desc:""}${pt?" — "+pt.name:""}</div></div>
-      <div class="side"><button class="iconbtn" onclick="printInv(${v.jid})">چاپ</button></div></div>`;
+      <div class="side"><button class="iconbtn" onclick="printInv(${v.jid})">چاپ</button><button class="iconbtn" onclick="delDoc(${v.jid})">حذف</button></div></div>`;
   }).join("") || '<div class="empty">فاکتوری صادر نشده است</div>';
   document.getElementById("staffList").innerHTML = D.staff.map(s=>
     `<div class="item-row"><div><div class="t">${s.name}</div><div class="m">حقوق ماهانه ${fmt(s.salary)} تومان</div></div>

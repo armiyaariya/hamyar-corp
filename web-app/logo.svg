@@ -1,42 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
-      <stop offset="0%" stop-color="#1c2637"/>
-      <stop offset="100%" stop-color="#0a0d12"/>
+    <radialGradient id="bg" cx="50%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#22304a"/>
+      <stop offset="55%" stop-color="#0e1420"/>
+      <stop offset="100%" stop-color="#070a10"/>
     </radialGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f7e3a6"/>
-      <stop offset="45%" stop-color="#d9b45e"/>
-      <stop offset="100%" stop-color="#a3762a"/>
-    </linearGradient>
-    <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f0d489"/>
-      <stop offset="50%" stop-color="#c39a3f"/>
+      <stop offset="0%" stop-color="#fff3cf"/>
+      <stop offset="30%" stop-color="#f2d488"/>
+      <stop offset="70%" stop-color="#c99a3a"/>
       <stop offset="100%" stop-color="#8a6a28"/>
     </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#000" flood-opacity="0.55"/>
+    <linearGradient id="goldDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7a5c1e"/>
+      <stop offset="100%" stop-color="#4a3a12"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5dc94"/>
+      <stop offset="45%" stop-color="#b8913c"/>
+      <stop offset="100%" stop-color="#6e5520"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="deep" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#000" flood-opacity="0.7"/>
     </filter>
   </defs>
 
-  <!-- badge -->
+  <!-- badge body with bevel -->
   <rect x="2" y="2" width="116" height="116" rx="30" fill="url(#bg)"/>
-  <rect x="2" y="2" width="116" height="116" rx="30" fill="none" stroke="url(#goldRing)" stroke-width="2.6"/>
-  <circle cx="60" cy="60" r="47" fill="none" stroke="url(#goldRing)" stroke-width="1.4" opacity="0.85"/>
-  <circle cx="60" cy="60" r="43.5" fill="none" stroke="#5d4b1f" stroke-width="0.8" opacity="0.6"/>
+  <rect x="2" y="2" width="116" height="116" rx="30" fill="none" stroke="#3d3216" stroke-width="4"/>
+  <rect x="3.5" y="3.5" width="113" height="113" rx="28.5" fill="none" stroke="url(#ring)" stroke-width="2.2"/>
+  <!-- gloss top -->
+  <path d="M 4 30 Q 4 4 30 4 L 90 4 Q 116 4 116 30 L 116 44 Q 60 58 4 44 Z" fill="url(#gloss)"/>
 
-  <!-- four A monogram (2x2) -->
-  <g filter="url(#glow)" stroke="url(#gold)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <!-- top-left -->
-    <path d="M 33 49 L 40 29 L 47 49 M 36.2 42.5 L 43.8 42.5"/>
-    <!-- top-right -->
-    <path d="M 73 49 L 80 29 L 87 49 M 76.2 42.5 L 83.8 42.5"/>
-    <!-- bottom-left -->
-    <path d="M 33 89 L 40 69 L 47 89 M 36.2 82.5 L 43.8 82.5"/>
-    <!-- bottom-right -->
-    <path d="M 73 89 L 80 69 L 87 89 M 76.2 82.5 L 83.8 82.5"/>
+  <!-- rings -->
+  <circle cx="60" cy="60" r="47" fill="none" stroke="#3d3216" stroke-width="3"/>
+  <circle cx="60" cy="60" r="47" fill="none" stroke="url(#ring)" stroke-width="1.6"/>
+  <circle cx="60" cy="60" r="43.5" fill="none" stroke="#2a2310" stroke-width="0.9" opacity="0.7"/>
+
+  <!-- four A monogram: extrusion layer + bright face -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- dark extrusion (offset down) -->
+    <g transform="translate(0,2.2)" stroke="url(#goldDark)" stroke-width="7.5">
+      <path d="M 33 51 L 40 31 L 47 51 M 36.2 44.5 L 43.8 44.5"/>
+      <path d="M 73 51 L 80 31 L 87 51 M 76.2 44.5 L 83.8 44.5"/>
+      <path d="M 33 91 L 40 71 L 47 91 M 36.2 84.5 L 43.8 84.5"/>
+      <path d="M 73 91 L 80 71 L 87 91 M 76.2 84.5 L 83.8 84.5"/>
+    </g>
+    <!-- bright face -->
+    <g filter="url(#deep)" stroke="url(#gold)" stroke-width="7">
+      <path d="M 33 49 L 40 29 L 47 49 M 36.2 42.5 L 43.8 42.5"/>
+      <path d="M 73 49 L 80 29 L 87 49 M 76.2 42.5 L 83.8 42.5"/>
+      <path d="M 33 89 L 40 69 L 47 89 M 36.2 82.5 L 43.8 82.5"/>
+      <path d="M 73 89 L 80 69 L 87 89 M 76.2 82.5 L 83.8 82.5"/>
+    </g>
+    <!-- specular spark on each A apex -->
+    <g stroke="#fff8e0" stroke-width="1.6" opacity="0.85">
+      <path d="M 38.8 31.5 L 41.2 31.5"/><path d="M 78.8 31.5 L 81.2 31.5"/>
+      <path d="M 38.8 71.5 L 41.2 71.5"/><path d="M 78.8 71.5 L 81.2 71.5"/>
+    </g>
   </g>
-  <!-- diamond accent -->
-  <path d="M 60 8.5 L 63.4 12 L 60 15.5 L 56.6 12 Z" fill="url(#gold)"/>
-  <path d="M 60 104.5 L 63.4 108 L 60 111.5 L 56.6 108 Z" fill="url(#gold)" opacity="0.9"/>
+  <!-- diamonds -->
+  <path d="M 60 8.5 L 63.6 12 L 60 15.5 L 56.4 12 Z" fill="url(#gold)" stroke="#4a3a12" stroke-width="0.5"/>
+  <path d="M 60 104.5 L 63.6 108 L 60 111.5 L 56.4 108 Z" fill="url(#gold)" stroke="#4a3a12" stroke-width="0.5" opacity="0.9"/>
 </svg>
