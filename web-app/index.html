@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AAAA">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="theme-color" content="#0a0d12">
 <title>AAAA — حسابداری شرکتی</title>
 <link rel="manifest" href="manifest.json">
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
@@ -442,6 +445,7 @@ td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 
 <!-- گزارش‌ها -->
 <div id="vRep" style="display:none">
+  <div class="card"><h2>📊 نمودار ۶ ماه اخیر</h2><div id="chartBox"><div class="empty">در حال محاسبه…</div></div></div>
   <div class="card"><h2>صورت سود و زیان</h2><div id="pnlBox"></div></div>
   <div class="card"><h2>تراز آزمایشی</h2><div id="trialBox"></div><div class="sec-note" id="trialOk"></div></div>
 </div>
@@ -861,6 +865,7 @@ function printA5(kind){
       <table class="items">
         <tr><th>شرح کالا</th><th>مقدار</th><th>نرخ (${curName})</th><th>مبلغ کل (تومان)</th></tr>
         <tr><td>${item}</td><td>${cn(qty)}</td><td>${cn(rate)}</td><td><b>${cn(total)}</b></td></tr>
+        <tr><td colspan="4" style="font-size:9.5pt;padding-top:6px">معادل به حروف: <b>${tomanWords(Math.round(total))} تومان</b></td></tr>
         <tr class="sp"><td colspan="4"></td></tr>
         <tr class="sp"><td colspan="4"></td></tr>
         <tr class="tot"><td colspan="3">مبلغ قابل پرداخت</td><td>${cn(total)} تومان</td></tr>
@@ -1051,7 +1056,7 @@ async function renderAll(){
     const pt = D.parties.find(x=>x.id===v.party);
     return `<div class="doc"><div><div class="t">فاکتور ${v.type==="buy"?"خرید":"فروش"} شماره ${v.no}</div>
       <div class="m">${j?j.desc:""}${pt?" — "+pt.name:""}</div></div>
-      <div class="side"><button class="iconbtn" onclick="printInv(${v.jid})">چاپ</button><button class="iconbtn" onclick="delDoc(${v.jid})">حذف</button></div></div>`;
+      <div class="side"><button class="iconbtn" onclick="printInv(${v.jid})">چاپ</button><button class="iconbtn" onclick="shareInv(${v.jid})">ارسال</button><button class="iconbtn" onclick="delDoc(${v.jid})">حذف</button></div></div>`;
   }).join("") || '<div class="empty">فاکتوری صادر نشده است</div>';
   document.getElementById("staffList").innerHTML = D.staff.map(s=>
     `<div class="item-row"><div><div class="t">${s.name}</div><div class="m">حقوق ماهانه ${fmt(s.salary)} تومان</div></div>
@@ -1070,6 +1075,7 @@ async function renderAll(){
     ${t.rows.map(r=>`<tr><td>${r.name}</td><td class="dr">${r.dr?fmt(r.dr):""}</td><td class="cr">${r.cr?fmt(r.cr):""}</td></tr>`).join("")}
     <tr class="tot"><td>جمع کل</td><td class="dr">${fmt(t.td)}</td><td class="cr">${fmt(t.tc)}</td></tr></table>`;
   document.getElementById("trialOk").textContent = t.ok ? "دفترها تراز است." : "عدم تراز در دفاتر!";
+  drawChart();
 }
 async function ledger(){
   const id = document.getElementById("ledParty").value; if(!id) return;
@@ -1077,8 +1083,71 @@ async function ledger(){
   document.getElementById("ledgerBox").innerHTML = j.rows.length ?
     `<table><tr><th>تاریخ</th><th>شرح</th><th style="text-align:left">بدهکار</th><th style="text-align:left">بستانکار</th><th style="text-align:left">مانده</th></tr>
      ${j.rows.map(r=>`<tr><td>${r.date}</td><td>${r.desc}</td><td class="dr">${r.dr?fmt(r.dr):""}</td><td class="cr">${r.cr?fmt(r.cr):""}</td><td class="n">${fmt(r.bal)}</td></tr>`).join("")}</table>
-     <div class="sec-note">مانده حساب: ${j.bal>0?'بدهکار '+fmt(j.bal)+' تومان':(j.bal<0?'بستانکار '+fmt(-j.bal)+' تومان':'تسویه')}</div>`
+     <div class="sec-note">مانده حساب: ${j.bal>0?'بدهکار '+fmt(j.bal)+' تومان':(j.bal<0?'بستانکار '+fmt(-j.bal)+' تومان':'تسویه')}
+     ${j.bal!==0?` <button class="iconbtn" style="margin-inline-start:8px" onclick="settleParty(${id})">✅ تسویه کامل</button>`:""}</div>`
     : '<div class="empty">تراکنشی ثبت نشده است</div>';
+}
+async function settleParty(id){
+  if(!confirm("کل مانده این طرف‌حساب به‌صورت نقدی تسویه شود؟")) return;
+  const r = await api("settle",{id});
+  if(r.ok){ toast("تسویه شد — سند "+r.jid); ledger(); load(); }
+  else alert(r.err);
+}
+/* ── مبلغ به حروف فارسی ── */
+function _u3(n){
+  const H=["","صد","دویست","سیصد","چهارصد","پانصد","ششصد","هفتصد","هشتصد","نهصد"];
+  const D=["","","بیست","سی","چهل","پنجاه","شصت","هفتاد","هشتاد","نود"];
+  const T=["ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده"];
+  const O=["","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه"];
+  let p=[]; const h=Math.floor(n/100), r=n%100;
+  if(h) p.push(H[h]);
+  if(r>=10&&r<20) p.push(T[r-10]);
+  else{ const d=Math.floor(r/10), o=r%10;
+    if(d>=2) p.push(D[d]);
+    if(o) p.push(O[o]); }
+  return p.join(" و ");
+}
+function tomanWords(n){
+  n=Math.round(Math.abs(n)); if(!n) return "صفر";
+  const S=[[1e12,"هزار میلیارد"],[1e9,"میلیارد"],[1e6,"میلیون"],[1e3,"هزار"]];
+  let parts=[];
+  for(const [v,w] of S){ const q=Math.floor(n/v); if(q){ parts.push(_u3(q)+" "+w); n-=q*v; } }
+  if(n) parts.push(_u3(n));
+  return parts.join(" و ");
+}
+/* ── اشتراک فاکتور ── */
+async function shareInv(jid){
+  const inv=(D.invoices||[]).find(x=>x.jid===jid);
+  if(!inv) return alert("فاکتور پیدا نشد");
+  const it=(D.items||[]).find(i=>i.id===inv.item)||{name:"—"};
+  const pt=(D.parties||[]).find(p=>p.id===inv.party)||{name:"نقدی"};
+  const j=(D.journal||[]).find(x=>x.id===jid)||{};
+  const total=Math.round(inv.qty*inv.rate);
+  const txt=`🧾 فاکتور ${inv.type==="buy"?"خرید":"فروش"} شماره ${inv.no}\n${D.company||""}\nطرف: ${pt.name}\nکالا: ${it.name} — ${inv.qty} ${it.unit||""} @ ${fmt(inv.rate)}\nجمع: ${fmt(total)} تومان\nتاریخ: ${j.date||""}`;
+  try{ await navigator.clipboard.writeText(txt); }catch(e){}
+  window.open("https://t.me/share/url?url="+encodeURIComponent(" ")+"&text="+encodeURIComponent(txt),"_blank");
+}
+/* ── نمودار ۶ ماه ── */
+async function drawChart(){
+  const el=document.getElementById("chartBox");
+  const c=await api("chart_data");
+  if(!c.ok){ el.innerHTML='<div class="empty">داده کافی نیست</div>'; return; }
+  const M=c.months, W=320, Hh=110, pad=18;
+  const mx=Math.max(1,...M.map(m=>Math.max(m.inc,m.exp)));
+  const X=i=>pad+i*(W-2*pad)/(M.length-1);
+  const Y=v=>Hh-pad-(v/mx)*(Hh-2*pad);
+  const poly=k=>M.map((m,i)=>`${X(i)},${Y(m[k])}`).join(" ");
+  const cn=v=>v.toLocaleString("fa-IR");
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh+22}" style="width:100%;direction:ltr">
+    <line x1="${pad}" y1="${Hh-pad}" x2="${W-pad}" y2="${Hh-pad}" stroke="var(--line2)" stroke-width="1"/>
+    <polyline points="${poly("inc")}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round"/>
+    <polyline points="${poly("exp")}" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round" opacity=".85"/>
+    ${M.map((m,i)=>`<circle cx="${X(i)}" cy="${Y(m.inc)}" r="2.6" fill="var(--gold2)"/>`).join("")}
+    ${M.map((m,i)=>`<text x="${X(i)}" y="${Hh-2}" font-size="8.5" fill="var(--dim)" text-anchor="middle">${m.m}</text>`).join("")}
+  </svg>
+  <div class="sec-note">🟡 ورد — 🔴 خرج</div>
+  ${c.tops.length?`<table>${c.tops.map(t=>`<tr><td>${t.n}</td><td class="dr">${fmt(t.v)}</td></tr>`).join("")}</table>
+  <div class="sec-note">پرفروش‌ترین کالاها (فروش)</div>`:""}`;
 }
 function printInv(jid){
   api("invoice",{jid}).then(j=>{

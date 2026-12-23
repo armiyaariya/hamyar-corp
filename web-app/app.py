@@ -327,6 +327,39 @@ def api(body, handler):
                     "total": r[6] * r[7], "date": j[2], "company": S("company") or "شرکت",
                     "party": party[0], "party_phone": party[1], "item": item[0], "unit": item[1]}}
 
+        if act == "chart_data":
+            months = []
+            import datetime as _dt
+            today = _dt.date.today()
+            for i in range(5, -1, -1):
+                m = (today.month - i - 1) % 12 + 1
+                y = today.year - ((today.month - i - 1) // 12)
+                a, b = f"{y}-{m:02d}-01", f"{y}-{m:02d}-31"
+                rows = c.execute("SELECT j.kind, COALESCE(SUM(l.dr),0), COALESCE(SUM(l.cr),0) FROM journal j JOIN lines l ON l.jid=j.id WHERE j.date>=? AND j.date<=? GROUP BY j.kind", (a, b)).fetchall()
+                inc = sum(cr - dr for k, dr, cr in rows if k in ("sell", "rec", "capital", "fee"))
+                exp = sum(dr - cr for k, dr, cr in rows if k in ("buy", "pay", "salary", "rent", "misc", "expense"))
+                months.append({"m": f"{m:02d}", "inc": inc, "exp": exp})
+            tops = c.execute("""SELECT i.name, SUM(l.cr-l.dr) v FROM lines l JOIN journal j ON j.id=l.jid
+                JOIN invoices iv ON iv.jid=j.id JOIN items i ON i.id=iv.item WHERE j.kind='sell'
+                GROUP BY i.name ORDER BY v DESC LIMIT 5""").fetchall()
+            return {"ok": True, "months": months, "tops": [{"n": n, "v": v} for n, v in tops]}
+
+        if act == "settle":
+            pid = body["id"]
+            acc = f"party:{pid}"
+            bal = c.execute("SELECT COALESCE(SUM(dr),0)-COALESCE(SUM(cr),0) FROM lines WHERE acct=?", (acc,)).fetchone()[0]
+            if bal == 0: return {"ok": False, "err": "این طرف‌حساب تسویه است"}
+            p = c.execute("SELECT name FROM parties WHERE id=?", (pid,)).fetchone()
+            import datetime as _d
+            _td = _d.date.today().isoformat()
+            if bal > 0:  # طلبکاریم → نقدی گرفتیم
+                jid, err = post(c, _td, f"تسویه با {p[0]} — دریافت", [(ACC_CASH, bal, 0), (acc, 0, bal)], kind="rec")
+            else:
+                jid, err = post(c, _td, f"تسویه با {p[0]} — پرداخت", [(acc, -bal, 0), (ACC_CASH, 0, -bal)], kind="pay")
+            if err: return {"ok": False, "err": err}
+            c.commit()
+            return {"ok": True, "jid": jid, "bal": 0}
+
         if act == "backup":
             return {"ok": True, "data": {
                 "parties": [dict(r) for r in c.execute("SELECT * FROM parties")],
@@ -686,4 +719,17 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     init()
-    HTTPServer(("0.0.0.0", 8899), H).serve_forever()
+    import ssl, threading
+    from http.server import ThreadingHTTPServer
+    def tls():
+        try:
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain("/etc/letsencrypt/live/82-148-232-56.sslip.io/fullchain.pem",
+                                "/etc/letsencrypt/live/82-148-232-56.sslip.io/privkey.pem")
+            srv = ThreadingHTTPServer(("0.0.0.0", 9443), H)
+            srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
+            srv.serve_forever()
+        except Exception as e:
+            open("/opt/hamyar-corp/tls.log", "a").write(str(e) + "\n")
+    threading.Thread(target=tls, daemon=True).start()
+    ThreadingHTTPServer(("0.0.0.0", 8899), H).serve_forever()
