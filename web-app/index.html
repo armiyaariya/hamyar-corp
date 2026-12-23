@@ -88,18 +88,7 @@ nav button{display:flex;align-items:center;gap:10px}
 .ic.c{background-color:#06b6d4}.ic.a{background-color:#f59e0b}.ic.o{background-color:#f97316}
 .ic.r{background-color:#ef4444}.ic.k{background-color:#ec4899}.ic.s{background-color:#64748b}
 .ic.n{background-color:#14b8a6}
-/* منوی ستونی سمت راست (صفحه‌های بزرگ مثل آیپد) */
-@media (min-width: 720px){
-  nav{
-    display:flex;flex-direction:column; width:180px; flex:none;
-    position:fixed; top:110px; right:max(12px, calc(50% - 320px - 194px));
-    max-height:calc(100vh - 130px); overflow-y:auto; scrollbar-width:none; margin:0;
-  }
-  nav::-webkit-scrollbar{display:none}
-  nav button{flex:none; flex-direction:row; align-items:center; gap:10px; padding:14px 16px; font-size:15px}
-  nav button .ic{width:30px;height:30px;font-size:16px}
-  .wrap{padding-right:196px}
-}
+/* منوی ستونی سمت راست (صفحه‌های بزرگ مثل آیپد) — استایل کامل بعد از پایه منو */
 nav button.on .ic{transform:translateY(-1px) scale(1.08)}
 /* کارت‌های عمیق‌تر */
 .card{position:relative}
@@ -113,14 +102,37 @@ h2{position:relative;z-index:1}
 .ntag{flex:0 0 auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:1px}
 .ntxt{font-size:12.5px;line-height:1.8}
 
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:16px}
+@media (max-width: 719px){
+  nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;border-radius:14px;padding:10px}
+  nav button{
+    font-size:11px;padding:10px 2px;border-radius:10px;white-space:nowrap;
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+  }
+}
+nav{gap:10px;background:var(--panel);border:1px solid var(--line);margin-bottom:16px}
 nav button{
   background:transparent;border:none;color:var(--muted);font-family:inherit;
-  font-size:11px;font-weight:600;padding:10px 2px;border-radius:10px;cursor:pointer;white-space:nowrap;
-  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-weight:600;cursor:pointer;white-space:nowrap;
   transition:background .15s,color .15s;
 }
 nav button.on{background:linear-gradient(180deg,#2a2210,#1e1808);color:var(--gold2);border:1px solid rgba(211,173,78,.35)}
+/* ── داک سمت راست (آیپد/دسکتاپ) ── */
+@media (min-width: 720px){
+  nav{
+    display:flex;flex-direction:column;gap:10px;width:66px;flex:none;
+    position:fixed; top:50%; transform:translateY(-50%); right:16px;
+    max-height:calc(100vh - 32px); overflow-y:auto; scrollbar-width:none; margin:0;
+    background:rgba(17,21,29,.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--line2); border-radius:20px; padding:12px 8px;
+    box-shadow:0 8px 30px rgba(0,0,0,.55);
+  }
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:none; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    padding:7px 0; font-size:9px; border-radius:12px}
+  nav button .ic{width:36px;height:36px;font-size:18px;border-radius:11px}
+  nav button.on{transform:scale(1.06)}
+  .wrap{padding-right:104px}
+}
 nav button:not(.on):active{background:var(--panel2)}
 
 /* ───────── cards ───────── */
